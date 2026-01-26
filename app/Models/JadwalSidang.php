@@ -15,7 +15,8 @@ class JadwalSidang extends Model
         'sidang_registration_id',
         'tanggal',
         'jam',
-        'ruang'
+        'ruang',
+        'dosen_pembimbing'
     ];
 
     public function sidangRegistration()

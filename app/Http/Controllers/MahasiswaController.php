@@ -118,6 +118,31 @@ class MahasiswaController extends Controller
             'dosen_pembimbing' => 'required|string|max:255'
         ]);
 
+        // Validate file uploads with multiple formats
+        $fileValidation = [
+            'surat_permohonan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'surat_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'penilaian_perusahaan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'draft_laporan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'kartu_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'bebas_keuangan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'soft_file_laporan_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'surat_permohonan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'surat_bimbingan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'draft_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'bebas_keuangan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'soft_file_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'transkrip_nilai' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'sertifikat_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'surat_permohonan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'surat_bimbingan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'draft_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'bebas_keuangan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
+            'soft_file_laporan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120'
+        ];
+        
+        $request->validate($fileValidation);
+
         // Cek apakah mahasiswa sudah pernah daftar untuk jenis sidang ini
         $existingRegistration = SidangRegistration::where('user_id', Auth::id())
             ->where('jenis_sidang', $request->jenis_sidang)
@@ -180,6 +205,17 @@ class MahasiswaController extends Controller
                 }
             }
             
+            // Create notification for admin
+            $adminUsers = \App\Models\User::where('role', 'admin')->get();
+            foreach ($adminUsers as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'Pendaftaran Baru - Kerja Praktik',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Kerja Praktik',
+                    'type' => 'info'
+                ]);
+            }
+            
             return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran berhasil dikirim!');
             
                         } elseif ($request->jenis_sidang == 'proposal') {
@@ -219,6 +255,17 @@ class MahasiswaController extends Controller
                         'status' => 'pending'
                     ]);
                 }
+            }
+            
+            // Create notification for admin
+            $adminUsers = \App\Models\User::where('role', 'admin')->get();
+            foreach ($adminUsers as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'Pendaftaran Baru - Proposal',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Proposal',
+                    'type' => 'info'
+                ]);
             }
             
             return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran berhasil dikirim!');
@@ -263,6 +310,17 @@ class MahasiswaController extends Controller
                         'status' => 'pending'
                     ]);
                 }
+            }
+            
+            // Create notification for admin
+            $adminUsers = \App\Models\User::where('role', 'admin')->get();
+            foreach ($adminUsers as $admin) {
+                Notification::create([
+                    'user_id' => $admin->id,
+                    'title' => 'Pendaftaran Baru - Skripsi',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Skripsi',
+                    'type' => 'info'
+                ]);
             }
             
             return redirect()->route('mahasiswa.dashboard')->with('success', 'Pendaftaran berhasil dikirim!');
@@ -311,6 +369,20 @@ class MahasiswaController extends Controller
     {
         try {
             $jenis_sidang = $request->jenis_sidang;
+            
+            // Validate file uploads with multiple formats
+            $fileValidation = [];
+            if ($jenis_sidang == 'kerja_praktik') {
+                $files = ['laporan_kp', 'surat_selesai_kp', 'logbook_kp', 'penilaian_pembimbing', 'surat_keaslian', 'sertifikat_kp'];
+            } else {
+                $files = ['draft_proposal', 'persetujuan_pembimbing', 'transkrip_nilai', 'krs_semester', 'surat_keaslian', 'form_judul', 'bukti_konsultasi'];
+            }
+            
+            foreach ($files as $fileField) {
+                $fileValidation[$fileField] = 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120';
+            }
+            
+            $request->validate($fileValidation);
             
             // Debug log
             \Log::info('Upload attempt', [
@@ -423,5 +495,14 @@ class MahasiswaController extends Controller
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Terjadi kesalahan: ' . $e->getMessage()]);
         }
+    }
+    
+    public function markNotificationsAsRead()
+    {
+        Notification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+            
+        return response()->json(['success' => true]);
     }
 }

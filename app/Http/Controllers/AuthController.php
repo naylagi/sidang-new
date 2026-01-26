@@ -19,15 +19,26 @@ class AuthController extends Controller
         
         if ($role === 'admin') {
             $credentials = $request->validate([
-                'nim' => 'required',
+                'nip' => 'required',
                 'email' => 'required|email',
                 'password' => 'required',
                 'role' => 'required|in:mahasiswa,admin,dosen'
             ]);
             
-            if (Auth::attempt(['nim' => $credentials['nim'], 'email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
+            if (Auth::attempt(['nip' => $credentials['nip'], 'email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
                 $request->session()->regenerate();
                 return redirect()->route('admin.dashboard');
+            }
+        } elseif ($role === 'dosen') {
+            $credentials = $request->validate([
+                'nip' => 'required',
+                'password' => 'required',
+                'role' => 'required|in:mahasiswa,admin,dosen'
+            ]);
+            
+            if (Auth::attempt(['nip' => $credentials['nip'], 'password' => $credentials['password'], 'role' => 'dosen'])) {
+                $request->session()->regenerate();
+                return redirect()->route('dosen.dashboard');
             }
         } else {
             $credentials = $request->validate([
@@ -38,15 +49,7 @@ class AuthController extends Controller
             
             if (Auth::attempt(['nim' => $credentials['nim'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
                 $request->session()->regenerate();
-                
-                switch ($credentials['role']) {
-                    case 'mahasiswa':
-                        return redirect()->route('mahasiswa.dashboard');
-                    case 'dosen':
-                        return redirect()->route('dosen.dashboard');
-                    default:
-                        return redirect('/');
-                }
+                return redirect()->route('mahasiswa.dashboard');
             }
         }
 

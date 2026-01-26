@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\SidangRegistration;
 use App\Models\DocumentVerification;
 use App\Models\Notification;
+use App\Models\JadwalSidang;
 use Illuminate\Support\Facades\Auth;
 
 class DosenController extends Controller
@@ -17,7 +18,7 @@ class DosenController extends Controller
         $bimbinganList = SidangRegistration::where('dosen_pembimbing', 'LIKE', "%{$dosenName}%")
             ->orWhere('dosen_pembimbing_2', 'LIKE', "%{$dosenName}%")
             ->where('admin_status', 'approved')
-            ->with('user')
+            ->with(['user', 'jadwal'])
             ->orderBy('created_at', 'desc')
             ->get();
             
@@ -137,11 +138,12 @@ class DosenController extends Controller
             'sidang_registration_id' => $id,
             'tanggal' => $request->tanggal,
             'jam' => $request->jam,
-            'ruang' => $request->ruang
+            'ruang' => $request->ruang,
+            'dosen_pembimbing' => $registration->dosen_pembimbing
         ]);
         
         // Update status to final approved
-        $registration->update(['status' => 'dijadwalkan']);
+        $registration->update(['status' => 'diterima']);
         
         // Notify student
         Notification::create([
@@ -152,5 +154,24 @@ class DosenController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Jadwal berhasil dibuat!');
+    }
+    
+    public function markNotificationsAsRead()
+    {
+        Notification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+            
+        return response()->json(['success' => true]);
+    }
+    
+    public function jadwalRuangan()
+    {
+        $jadwalList = JadwalSidang::with(['sidangRegistration.user'])
+            ->orderBy('tanggal', 'asc')
+            ->orderBy('jam', 'asc')
+            ->get();
+            
+        return view('dosen.jadwal-ruangan', compact('jadwalList'));
     }
 }

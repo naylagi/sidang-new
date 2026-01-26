@@ -110,6 +110,17 @@ class AdminController extends Controller
         // Update overall status based on workflow
         if ($request->status == 'approved') {
             $registration->update(['status' => 'menunggu']);
+            
+            // Send notification to all dosen when admin approves
+            $dosenUsers = \App\Models\User::where('role', 'dosen')->get();
+            foreach ($dosenUsers as $dosen) {
+                Notification::create([
+                    'user_id' => $dosen->id,
+                    'title' => 'Pendaftaran Disetujui Admin',
+                    'message' => 'Pendaftaran ' . ucwords(str_replace('_', ' ', $registration->jenis_sidang)) . ' dari ' . $registration->user->name . ' (' . $registration->user->nim . ') telah disetujui admin. Silakan buat jadwal sidang.',
+                    'type' => 'success'
+                ]);
+            }
         } else {
             $registration->update(['status' => 'ditolak']);
         }
@@ -117,7 +128,7 @@ class AdminController extends Controller
         // Create notification for student
         $title = $request->status == 'approved' ? 'Verifikasi Admin Diterima' : 'Verifikasi Admin Ditolak';
         $message = $request->status == 'approved' 
-            ? 'Pendaftaran Anda telah diverifikasi admin. Menunggu persetujuan pembimbing.' 
+            ? 'Pendaftaran Anda telah diverifikasi admin. Menunggu penjadwalan dari dosen.' 
             : 'Pendaftaran Anda ditolak oleh admin. ' . ($request->keterangan ?? '');
         $type = $request->status == 'approved' ? 'success' : 'danger';
         
@@ -185,14 +196,6 @@ class AdminController extends Controller
             'verified_at' => now()
         ]);
         
-        // Create notification for student
-        Notification::create([
-            'user_id' => $document->sidangRegistration->user_id,
-            'title' => 'Update Status Dokumen',
-            'message' => "Dokumen {$document->document_name} telah {$request->status} oleh admin",
-            'type' => $request->status == 'approved' ? 'success' : 'danger'
-        ]);
-        
         return response()->json(['success' => true]);
     }
     
@@ -201,5 +204,56 @@ class AdminController extends Controller
         $registration = SidangRegistration::with(['user', 'documentVerifications'])->findOrFail($id);
         
         return view('admin.detail-dokumen', compact('registration'));
+    }
+    
+    public function markNotificationsAsRead()
+    {
+        Notification::where('user_id', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+            
+        return response()->json(['success' => true]);
+    }
+    
+    public function createUser(Request $request)
+    {
+        $request->validate([
+            'role' => 'required|in:mahasiswa,dosen',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'nim' => 'required_if:role,mahasiswa|unique:users,nim',
+            'nip' => 'required_if:role,dosen|unique:users,nip'
+        ]);
+        
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => bcrypt($request->password),
+            'role' => $request->role
+        ];
+        
+        if ($request->role == 'mahasiswa') {
+            $data['nim'] = $request->nim;
+        } else {
+            $data['nip'] = $request->nip;
+        }
+        
+        \App\Models\User::create($data);
+        
+        return redirect()->back()->with('success', ucfirst($request->role) . ' berhasil ditambahkan!');
+    }
+    
+    public function deleteUser($id)
+    {
+        $user = \App\Models\User::findOrFail($id);
+        
+        if ($user->role == 'admin') {
+            return response()->json(['success' => false, 'message' => 'Tidak dapat menghapus admin']);
+        }
+        
+        $user->delete();
+        
+        return response()->json(['success' => true]);
     }
 }

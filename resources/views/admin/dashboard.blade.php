@@ -24,13 +24,11 @@
             </a>
             <div class="d-flex align-items-center">
                 <div class="dropdown me-3">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center position-relative text-white" href="#" role="button" data-bs-toggle="dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center position-relative text-white" href="#" role="button" data-bs-toggle="dropdown" onclick="markNotificationsAsRead()">
                         <i class="bi bi-bell me-2"></i>
-                        @if(isset($notifications) && $notifications->where('is_read', false)->count() > 0)
-                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                                {{ $notifications->where('is_read', false)->count() }}
-                            </span>
-                        @endif
+                        <span id="notificationBadge" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem; {{ isset($notifications) && $notifications->where('is_read', false)->count() > 0 ? '' : 'display: none;' }}">
+                            {{ isset($notifications) ? $notifications->where('is_read', false)->count() : 0 }}
+                        </span>
                         Notifikasi
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" style="width: 300px;">
@@ -117,6 +115,11 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link" href="#users" data-bs-toggle="tab">
+                    <i class="bi bi-people me-2"></i>Kelola Users
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link" href="#jadwal" data-bs-toggle="tab">
                     <i class="bi bi-calendar me-2"></i>Penjadwalan
                 </a>
@@ -179,6 +182,9 @@
                                                 <a href="{{ route('admin.detail.dokumen', $reg->id) }}" class="btn btn-sm btn-info btn-action">
                                                     <i class="bi bi-eye me-1"></i>Detail
                                                 </a>
+                                                <button class="btn btn-sm btn-outline-success btn-action" onclick="downloadAllDocuments({{ $reg->id }})">
+                                                    <i class="bi bi-download me-1"></i>Unduh
+                                                </button>
                                                 @if($reg->admin_status == 'pending')
                                                     <button class="btn btn-sm btn-success btn-action" onclick="updateStatus({{ $reg->id }}, 'approved')">Setujui</button>
                                                     <button class="btn btn-sm btn-danger btn-action" onclick="updateStatus({{ $reg->id }}, 'rejected')">Tolak</button>
@@ -245,12 +251,21 @@
                                             <td>{{ $doc->created_at->format('d M Y H:i') }}</td>
                                             <td>
                                                 <div class="d-flex gap-1">
-                                                    <a href="{{ asset('storage/'.$doc->file_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <button class="btn btn-sm btn-outline-primary" onclick="previewFile('{{ asset('storage/'.$doc->file_path) }}', '{{ $doc->document_name }}', '{{ pathinfo($doc->file_path, PATHINFO_EXTENSION) }}')">
                                                         <i class="bi bi-eye me-1"></i>Lihat
+                                                    </button>
+                                                    <a href="/file/{{ str_replace('/', '_', $doc->file_path) }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                                        <i class="bi bi-download me-1"></i>Unduh
                                                     </a>
                                                     @if($doc->status == 'pending')
                                                         <button class="btn btn-sm btn-success" onclick="updateDocumentStatus({{ $doc->id }}, 'approved', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Setujui</button>
                                                         <button class="btn btn-sm btn-danger" onclick="updateDocumentStatus({{ $doc->id }}, 'rejected', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Tolak</button>
+                                                    @elseif($doc->status == 'approved')
+                                                        <button class="btn btn-sm btn-warning" onclick="updateDocumentStatus({{ $doc->id }}, 'pending', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Reset</button>
+                                                        <button class="btn btn-sm btn-danger" onclick="updateDocumentStatus({{ $doc->id }}, 'rejected', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Tolak</button>
+                                                    @elseif($doc->status == 'rejected')
+                                                        <button class="btn btn-sm btn-success" onclick="updateDocumentStatus({{ $doc->id }}, 'approved', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Setujui</button>
+                                                        <button class="btn btn-sm btn-warning" onclick="updateDocumentStatus({{ $doc->id }}, 'pending', '{{ $doc->document_name }}', '{{ $doc->sidangRegistration->user->name }}')">Reset</button>
                                                     @endif
                                                 </div>
                                             </td>
@@ -271,6 +286,113 @@
                 </div>
             </div>
 
+            <!-- Users Tab -->
+            <div class="tab-pane fade" id="users">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Tambah Mahasiswa</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="mahasiswaForm" method="POST" action="/admin/create-user">
+                                    @csrf
+                                    <input type="hidden" name="role" value="mahasiswa">
+                                    <div class="mb-3">
+                                        <label class="form-label">NIM</label>
+                                        <input type="text" class="form-control" name="nim" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Lengkap</label>
+                                        <input type="text" class="form-control" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" name="password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Tambah Mahasiswa</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Tambah Dosen</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="dosenForm" method="POST" action="/admin/create-user">
+                                    @csrf
+                                    <input type="hidden" name="role" value="dosen">
+                                    <div class="mb-3">
+                                        <label class="form-label">NIP</label>
+                                        <input type="text" class="form-control" name="nip" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Lengkap</label>
+                                        <input type="text" class="form-control" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" name="password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">Tambah Dosen</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-people me-2"></i>Daftar Users</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Role</th>
+                                        <th>NIM/NIP</th>
+                                        <th>Nama</th>
+                                        <th>Email</th>
+                                        <th>Tanggal Dibuat</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @php
+                                        $users = \App\Models\User::whereIn('role', ['mahasiswa', 'dosen'])->orderBy('created_at', 'desc')->get();
+                                    @endphp
+                                    @foreach($users as $user)
+                                    <tr>
+                                        <td><span class="badge bg-{{ $user->role == 'dosen' ? 'success' : 'primary' }}">{{ ucfirst($user->role) }}</span></td>
+                                        <td>{{ $user->nim ?? $user->nip }}</td>
+                                        <td>{{ $user->name }}</td>
+                                        <td>{{ $user->email }}</td>
+                                        <td>{{ $user->created_at->format('d M Y') }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-danger" onclick="deleteUser({{ $user->id }})">
+                                                <i class="bi bi-trash"></i> Hapus
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Jadwal Tab -->
             <div class="tab-pane fade" id="jadwal">
                 <div class="card">
@@ -280,6 +402,42 @@
                     <div class="card-body">
                         <p class="text-muted">Fitur penjadwalan akan ditampilkan di sini</p>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for File Preview -->
+    <div class="modal fade" id="filePreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewTitle">Preview Dokumen</h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <button id="headerDownloadBtn" class="btn btn-primary btn-sm" onclick="downloadFile()" style="display: none;">
+                            <i class="bi bi-download"></i> Download
+                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                </div>
+                <div class="modal-body text-center" id="previewContent">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer" id="downloadSection" style="display: none;">
+                    <div class="input-group me-3" style="max-width: 400px;">
+                        <span class="input-group-text">Nama File:</span>
+                        <input type="text" class="form-control" id="downloadFileName" placeholder="Masukkan nama file...">
+                        <button class="btn btn-success" onclick="downloadWithCustomName()">
+                            <i class="bi bi-download"></i> Download
+                        </button>
+                    </div>
+                    <button class="btn btn-warning me-2" onclick="saveFileToComputer()">
+                        <i class="bi bi-save"></i> Simpan ke Komputer
+                    </button>
+                    <a id="downloadLink" href="#" target="_blank" class="btn btn-primary me-2">
+                        <i class="bi bi-download"></i> Download Asli
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -345,6 +503,133 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        let currentFilePath = '';
+        
+        function previewFile(fileUrl, fileName, fileExtension) {
+            const modal = new bootstrap.Modal(document.getElementById('filePreviewModal'));
+            const previewContent = document.getElementById('previewContent');
+            const previewTitle = document.getElementById('previewTitle');
+            const downloadLink = document.getElementById('downloadLink');
+            const downloadFileName = document.getElementById('downloadFileName');
+            const downloadSection = document.getElementById('downloadSection');
+            
+            // Convert storage URL to file route
+            const filePath = fileUrl.replace('/storage/', '');
+            const secureFileUrl = `/file/${filePath}`;
+            currentFilePath = filePath;
+            
+            previewTitle.textContent = fileName;
+            downloadLink.href = secureFileUrl;
+            downloadFileName.value = fileName;
+            
+            // Hide download section initially
+            downloadSection.style.display = 'none';
+            document.getElementById('headerDownloadBtn').style.display = 'none';
+            
+            // Clear previous content
+            previewContent.innerHTML = '<div class="text-center py-4"><i class="bi bi-hourglass-split fs-1 text-muted"></i><p class="text-muted mt-2">Memuat file...</p></div>';
+            
+            // Check file type and display accordingly
+            const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff'];
+            const pdfExtensions = ['pdf'];
+            const docExtensions = ['doc', 'docx', 'wps'];
+            
+            // Show modal first
+            modal.show();
+            
+            // Load content based on file type
+            if (imageExtensions.includes(fileExtension.toLowerCase())) {
+                // Display image
+                const img = new Image();
+                img.onload = function() {
+                    previewContent.innerHTML = `
+                        <img src="${secureFileUrl}" class="img-fluid" style="max-height: 70vh; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" alt="${fileName}">
+                    `;
+                    downloadSection.style.display = 'flex';
+                    document.getElementById('headerDownloadBtn').style.display = 'block';
+                };
+                img.onerror = function() {
+                    previewContent.innerHTML = '<div class="text-center py-4"><i class="bi bi-exclamation-triangle text-danger fs-1"></i><p class="text-danger mt-2">Gagal memuat gambar</p></div>';
+                };
+                img.src = secureFileUrl;
+            } else if (pdfExtensions.includes(fileExtension.toLowerCase())) {
+                // Display PDF in iframe
+                previewContent.innerHTML = `
+                    <iframe src="${secureFileUrl}" style="width: 100%; height: 70vh; border: none; border-radius: 8px;" onload="showDownloadSection()"></iframe>
+                `;
+            } else if (docExtensions.includes(fileExtension.toLowerCase())) {
+                // For Word documents, show download option
+                previewContent.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark-word text-primary" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3">Dokumen Word</h5>
+                        <p class="text-muted">File Word tidak dapat ditampilkan di browser.<br>Klik tombol di bawah untuk download.</p>
+                    </div>
+                `;
+                downloadSection.style.display = 'flex';
+                document.getElementById('headerDownloadBtn').style.display = 'block';
+            } else {
+                // For other file types
+                previewContent.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark text-secondary" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3">File ${fileExtension.toUpperCase()}</h5>
+                        <p class="text-muted">File ini tidak dapat ditampilkan di browser.<br>Klik tombol di bawah untuk download.</p>
+                    </div>
+                `;
+                downloadSection.style.display = 'flex';
+                document.getElementById('headerDownloadBtn').style.display = 'block';
+            }
+        }
+        
+        function showDownloadSection() {
+            document.getElementById('downloadSection').style.display = 'flex';
+            document.getElementById('headerDownloadBtn').style.display = 'block';
+        }
+        
+        function downloadFile() {
+            const secureFileUrl = `/file/${currentFilePath}`;
+            window.open(secureFileUrl, '_blank');
+        }
+        
+        function downloadWithCustomName() {
+            const customName = document.getElementById('downloadFileName').value.trim();
+            if (!customName) {
+                alert('Masukkan nama file terlebih dahulu!');
+                return;
+            }
+            
+            const downloadUrl = `/download/${currentFilePath}?name=${encodeURIComponent(customName)}`;
+            window.open(downloadUrl, '_blank');
+        }
+        
+        function saveFileToComputer() {
+            const fileName = document.getElementById('downloadFileName').value.trim() || 'dokumen';
+            const secureFileUrl = `/file/${currentFilePath}`;
+            
+            // Create a temporary link element and trigger download
+            fetch(secureFileUrl)
+                .then(response => response.blob())
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    // Show success message
+                    alert(`File "${fileName}" berhasil disimpan ke komputer!`);
+                })
+                .catch(error => {
+                    console.error('Error downloading file:', error);
+                    alert('Gagal menyimpan file. Silakan coba lagi.');
+                });
+        }
+        
         function updateStatus(regId, status) {
             document.getElementById('statusForm').action = `/admin/verifikasi/${regId}`;
             document.getElementById('statusValue').value = status;
@@ -362,6 +647,51 @@
             document.getElementById('studentName').value = studentName;
             new bootstrap.Modal(document.getElementById('documentModal')).show();
         }
+        
+        function downloadAllDocuments(regId) {
+            window.open(`/admin/download-all/${regId}`, '_blank');
+        }
+        
+        function deleteUser(userId) {
+            if (confirm('Apakah Anda yakin ingin menghapus user ini?')) {
+                fetch(`/admin/delete-user/${userId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Gagal menghapus user');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan');
+                });
+            }
+        }
+        
+        function markNotificationsAsRead() {
+            fetch('/admin/notifications/mark-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('notificationBadge').style.display = 'none';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
     </script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </body>
 </html>

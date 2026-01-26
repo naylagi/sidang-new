@@ -144,10 +144,10 @@
                 
                 <ul class="navbar-nav">
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center position-relative" href="#" role="button" data-bs-toggle="dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center position-relative" href="#" role="button" data-bs-toggle="dropdown" onclick="markNotificationsAsRead()">
                             <i class="bi bi-bell me-2"></i>
                             @if($notifications->where('is_read', false)->count() > 0)
-                                <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;" id="notification-badge">
                                     {{ $notifications->where('is_read', false)->count() }}
                                 </span>
                             @endif
@@ -157,7 +157,7 @@
                             @if($notifications->count() > 0)
                                 @foreach($notifications as $notif)
                                 <li>
-                                    <div class="dropdown-item-text {{ $notif->is_read ? '' : 'bg-light' }}">
+                                    <div class="dropdown-item-text notification-item {{ $notif->is_read ? '' : 'bg-light' }}" data-id="{{ $notif->id }}">
                                         <div class="d-flex align-items-start">
                                             <i class="bi bi-{{ $notif->type == 'success' ? 'check-circle text-success' : 'x-circle text-danger' }} me-2 mt-1"></i>
                                             <div class="flex-grow-1">
@@ -347,17 +347,21 @@
                                             <div class="col">
                                                 <h5 class="mb-2" style="color: #8B4513;">Jadwal Sidang Anda</h5>
                                                 <div class="row">
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Tanggal:</strong><br>
                                                         {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Waktu:</strong><br>
                                                         {{ $jadwalSidang->jam }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Ruangan:</strong><br>
                                                         {{ $jadwalSidang->ruang }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Dosen Pembimbing:</strong><br>
+                                                        {{ $jadwalSidang->dosen_pembimbing ?? $latestRegistration->dosen_pembimbing }}
                                                     </div>
                                                 </div>
                                             </div>
@@ -488,7 +492,7 @@
                                                                             @csrf
                                                                             <input type="hidden" name="jenis_sidang" value="kp">
                                                                             <input type="hidden" name="document_name" value="{{ $doc->document_name }}">
-                                                                            <input type="file" name="file" accept=".pdf" class="form-control form-control-sm mb-1" required>
+                                                                            <input type="file" name="file" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" class="form-control form-control-sm mb-1" required>
                                                                             <button type="submit" class="btn btn-sm btn-warning">
                                                                                 <i class="bi bi-upload"></i> Re-upload
                                                                             </button>
@@ -519,17 +523,21 @@
                                         <div class="card-body">
                                             @if($jadwalSidang)
                                                 <div class="row">
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Tanggal:</strong><br>
                                                         {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Waktu:</strong><br>
                                                         {{ $jadwalSidang->jam }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Ruangan:</strong><br>
                                                         {{ $jadwalSidang->ruang }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Dosen Pembimbing:</strong><br>
+                                                        {{ $jadwalSidang->dosen_pembimbing ?? $kpRegistration->dosen_pembimbing }}
                                                     </div>
                                                 </div>
                                             @else
@@ -604,34 +612,34 @@
                                                 <div class="row">
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Permohonan Seminar KP</label>
-                                                        <input type="file" class="form-control" name="surat_permohonan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="surat_permohonan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Selesai Bimbingan</label>
-                                                        <input type="file" class="form-control" name="surat_bimbingan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="surat_bimbingan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Penilaian Perusahaan</label>
-                                                        <input type="file" class="form-control" name="penilaian_perusahaan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="penilaian_perusahaan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Draft Laporan KP</label>
-                                                        <input type="file" class="form-control" name="draft_laporan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="draft_laporan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Kartu Bimbingan KP</label>
-                                                        <input type="file" class="form-control" name="kartu_bimbingan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="kartu_bimbingan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Bebas Keuangan</label>
-                                                        <input type="file" class="form-control" name="bebas_keuangan" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="bebas_keuangan" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Soft File Laporan KP</label>
-                                                        <input type="file" class="form-control" name="soft_file_laporan_kp" accept=".pdf,.doc,.docx" required>
+                                                        <input type="file" class="form-control" name="soft_file_laporan_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                 </div>
-                                                <small class="text-muted">Semua file harus dalam format PDF, maksimal 5MB per file</small>
+                                                <small class="text-muted">File bisa berupa PDF, Word, WPS, atau Gambar - maksimal 5MB per file</small>
                                             </div>
                                         </div>
                                         
@@ -778,17 +786,21 @@
                                         <div class="card-body">
                                             @if($jadwalSidang)
                                                 <div class="row">
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Tanggal:</strong><br>
                                                         {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Waktu:</strong><br>
                                                         {{ $jadwalSidang->jam }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Ruangan:</strong><br>
                                                         {{ $jadwalSidang->ruang }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Dosen Pembimbing:</strong><br>
+                                                        {{ $jadwalSidang->dosen_pembimbing ?? $proposalRegistration->dosen_pembimbing }}
                                                     </div>
                                                 </div>
                                             @else
@@ -1013,17 +1025,21 @@
                                         <div class="card-body">
                                             @if($jadwalSidang)
                                                 <div class="row">
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Tanggal:</strong><br>
                                                         {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Waktu:</strong><br>
                                                         {{ $jadwalSidang->jam }}
                                                     </div>
-                                                    <div class="col-md-4">
+                                                    <div class="col-md-3">
                                                         <strong>Ruangan:</strong><br>
                                                         {{ $jadwalSidang->ruang }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Dosen Pembimbing:</strong><br>
+                                                        {{ $jadwalSidang->dosen_pembimbing ?? $skripsiRegistration->dosen_pembimbing }}
                                                     </div>
                                                 </div>
                                             @else
@@ -1207,6 +1223,29 @@
             // Update active tab
             document.querySelectorAll('.nav-pills .nav-link').forEach(el => el.classList.remove('active'));
             event.target.classList.add('active');
+        }
+        
+        function markNotificationsAsRead() {
+            fetch('/mahasiswa/mark-notifications-read', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Hide badge
+                    const badge = document.getElementById('notification-badge');
+                    if (badge) badge.style.display = 'none';
+                    
+                    // Remove bg-light from notification items
+                    document.querySelectorAll('.notification-item').forEach(item => {
+                        item.classList.remove('bg-light');
+                    });
+                }
+            });
         }
         
         function daftarUlang(jenis) {

@@ -22,13 +22,11 @@
             </a>
             <div class="d-flex align-items-center">
                 <div class="dropdown me-3">
-                    <a class="nav-link dropdown-toggle d-flex align-items-center position-relative text-white" href="#" role="button" data-bs-toggle="dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center position-relative text-white" href="#" role="button" data-bs-toggle="dropdown" onclick="markNotificationsAsRead()">
                         <i class="bi bi-bell me-2"></i>
-                        @if(isset($notifications) && $notifications->where('is_read', false)->count() > 0)
-                            <span class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                                {{ $notifications->where('is_read', false)->count() }}
-                            </span>
-                        @endif
+                        <span id="notificationBadge" class="position-absolute top-0 start-0 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem; {{ isset($notifications) && $notifications->where('is_read', false)->count() > 0 ? '' : 'display: none;' }}">
+                            {{ isset($notifications) ? $notifications->where('is_read', false)->count() : 0 }}
+                        </span>
                         Notifikasi
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end" style="width: 300px;">
@@ -95,8 +93,11 @@
         </div>
 
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Daftar Mahasiswa Bimbingan</h5>
+                <a href="{{ route('dosen.jadwal') }}" class="btn btn-info">
+                    <i class="bi bi-calendar-week me-1"></i>Lihat Jadwal Ruangan
+                </a>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -138,8 +139,10 @@
                                     @if($bimbingan->pembimbing_status == 'pending')
                                         <button class="btn btn-sm btn-success me-1" onclick="approveRegistration({{ $bimbingan->id }}, 'approved')">Setujui</button>
                                         <button class="btn btn-sm btn-danger" onclick="approveRegistration({{ $bimbingan->id }}, 'rejected')">Tolak</button>
-                                    @elseif($bimbingan->pembimbing_status == 'approved')
+                                    @elseif($bimbingan->pembimbing_status == 'approved' && !$bimbingan->jadwal)
                                         <button class="btn btn-sm btn-info" onclick="createJadwal({{ $bimbingan->id }})">Buat Jadwal</button>
+                                    @elseif($bimbingan->jadwal)
+                                        <span class="badge bg-success">Sudah Dijadwalkan</span>
                                     @endif
                                 </td>
                             </tr>
@@ -222,6 +225,24 @@
             document.getElementById('jadwalForm').action = `/dosen/jadwal/create/${regId}`;
             new bootstrap.Modal(document.getElementById('jadwalModal')).show();
         }
+        
+        function markNotificationsAsRead() {
+            fetch('/dosen/notifications/mark-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('notificationBadge').style.display = 'none';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
     </script>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 </body>
 </html>

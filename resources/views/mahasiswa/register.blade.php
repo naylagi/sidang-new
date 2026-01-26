@@ -51,9 +51,9 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label for="dokumen" class="form-label">File Persyaratan (PDF - Max 20MB)</label>
-                        <input type="file" class="form-control" id="dokumen" name="dokumen" accept=".pdf" required onchange="validateFileSize(this)">
-                        <div class="form-text">Ukuran file maksimal 20MB</div>
+                        <label for="dokumen" class="form-label">File Persyaratan (PDF, Word, WPS, Gambar - Max 5MB)</label>
+                        <input type="file" class="form-control" id="dokumen" name="dokumen" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required onchange="validateFileSize(this)">
+                        <div class="form-text">Format: PDF, Word (DOC/DOCX), WPS, Gambar (JPG, PNG, GIF, dll) - Maksimal 5MB</div>
                     </div>
                     
                     <!-- Fields for Kerja Praktik -->
@@ -103,9 +103,9 @@
     
     <script>
         function validateFileSize(input) {
-            const maxSize = 20 * 1024 * 1024; // 20MB in bytes
+            const maxSize = 5 * 1024 * 1024; // 5MB in bytes
             if (input.files[0] && input.files[0].size > maxSize) {
-                alert('File terlalu besar! Maksimal 20MB.');
+                alert('File terlalu besar! Maksimal 5MB.');
                 input.value = '';
                 return false;
             }

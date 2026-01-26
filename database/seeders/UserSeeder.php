@@ -10,46 +10,62 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Mahasiswa
-        User::create([
-            'name' => 'Ahmad Mahasiswa',
-            'email' => 'mahasiswa@test.com',
-            'nim' => '12345678',
-            'prodi' => 'Teknik Informatika',
-            'semester' => 8,
-            'no_hp' => '081234567890',
-            'role' => 'mahasiswa',
-            'password' => Hash::make('password123')
-        ]);
-
-        User::create([
-            'name' => 'Siti Mahasiswa',
-            'email' => 'siti@test.com', 
-            'nim' => '87654321',
-            'prodi' => 'Sistem Informasi',
-            'semester' => 6,
-            'no_hp' => '081987654321',
-            'role' => 'mahasiswa',
-            'password' => Hash::make('password123')
-        ]);
-
-        // Pembimbing
-        User::create([
-            'name' => 'Dr. Dosen Pembimbing',
-            'email' => 'pembimbing@test.com',
-            'nip' => '198501012010011001',
-            'role' => 'pembimbing',
-            'password' => Hash::make('pembimbing123')
-        ]);
-
         // Admin
         User::create([
-            'name' => 'Admin TU',
-            'email' => 'admin@test.com',
-            'nip' => '198001012005011001',
+            'name' => 'Admin',
+            'email' => 'admin@sipesma.com',
+            'nip' => '123456',
             'role' => 'admin',
             'password' => Hash::make('admin123')
         ]);
+
+        // Dosen Pembimbing
+        User::create([
+            'name' => 'Dr. Ahmad Fauzi, M.Kom',
+            'nip' => '198501001',
+            'role' => 'pembimbing',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        User::create([
+            'name' => 'Dr. Siti Nurhaliza, M.T',
+            'nip' => '198502002',
+            'role' => 'pembimbing',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        User::create([
+            'name' => 'Prof. Budi Santoso, Ph.D',
+            'nip' => '198503003',
+            'role' => 'pembimbing',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        // Mahasiswa
+        $mahasiswa = [
+            ['name' => 'Ahmad Rizki Pratama', 'nim' => '2021001'],
+            ['name' => 'Siti Nurhaliza Putri', 'nim' => '2021002'],
+            ['name' => 'Budi Santoso Wijaya', 'nim' => '2021003'],
+            ['name' => 'Maya Sari Dewi', 'nim' => '2021004'],
+            ['name' => 'Andi Firmansyah', 'nim' => '2021005'],
+            ['name' => 'Dewi Lestari', 'nim' => '2020001'],
+            ['name' => 'Reza Fahlevi', 'nim' => '2020002'],
+            ['name' => 'Indira Kusuma', 'nim' => '2020003'],
+            ['name' => 'Fajar Nugroho', 'nim' => '2019001'],
+            ['name' => 'Rina Maharani', 'nim' => '2019002']
+        ];
+
+        foreach ($mahasiswa as $mhs) {
+            User::create([
+                'name' => $mhs['name'],
+                'nim' => $mhs['nim'],
+                'prodi' => 'Teknik Informatika',
+                'semester' => 8,
+                'no_hp' => '081234567890',
+                'role' => 'mahasiswa',
+                'password' => Hash::make('password123')
+            ]);
+        }
 
         // Sample Announcements
         \App\Models\Announcement::create([

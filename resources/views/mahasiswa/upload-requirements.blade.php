@@ -44,7 +44,7 @@
                             @endif
                             <div class="mt-3 p-3 bg-light rounded">
                                 <small class="text-muted">
-                                    <strong>Catatan:</strong> File bisa berupa PDF, JPG, atau PNG. Maksimal 10MB untuk laporan, 5MB untuk dokumen lain.
+                                    <strong>Catatan:</strong> File bisa berupa PDF, Word (DOC/DOCX), WPS, atau Gambar (JPG, PNG, GIF, dll). Maksimal 5MB per file.
                                 </small>
                             </div>
                         </div>
@@ -56,62 +56,62 @@
                             @if($jenis_sidang == 'kerja_praktik')
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">1. Laporan KP Lengkap <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="laporan_kp" accept=".pdf,.jpg,.jpeg,.png">
-                                    <small class="text-muted">Format: PDF, JPG, PNG - Maksimal 10MB</small>
+                                    <input type="file" class="form-control" name="laporan_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
+                                    <small class="text-muted">Format: PDF, Word, WPS, Gambar - Maksimal 5MB</small>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">2. Surat Keterangan Selesai KP <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="surat_selesai_kp" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="surat_selesai_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                     <small class="text-muted">Dari perusahaan tempat KP</small>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">3. Logbook KP <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="logbook_kp" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="logbook_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                     <small class="text-muted">Yang telah ditandatangani pembimbing lapangan</small>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">4. Form Penilaian Pembimbing Lapangan <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="penilaian_pembimbing" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="penilaian_pembimbing" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">5. Surat Pernyataan Keaslian Laporan <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="surat_keaslian" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="surat_keaslian" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">6. Sertifikat/Piagam KP</label>
-                                    <input type="file" class="form-control" name="sertifikat_kp" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="sertifikat_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                     <small class="text-muted">Opsional - jika tersedia</small>
                                 </div>
                             @elseif($jenis_sidang == 'proposal')
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">1. Draft Proposal Skripsi <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="draft_proposal" accept=".pdf,.jpg,.jpeg,.png">
-                                    <small class="text-muted">Format: PDF, JPG, PNG - Maksimal 15MB</small>
+                                    <input type="file" class="form-control" name="draft_proposal" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
+                                    <small class="text-muted">Format: PDF, Word, WPS, Gambar - Maksimal 5MB</small>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">2. Form Persetujuan Pembimbing <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="persetujuan_pembimbing" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="persetujuan_pembimbing" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">3. Transkrip Nilai Terbaru <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="transkrip_nilai" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="transkrip_nilai" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                     <small class="text-muted">IPK minimal 2.75</small>
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">4. KRS Semester Berjalan <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="krs_semester" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="krs_semester" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">5. Surat Pernyataan Keaslian Proposal <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="surat_keaslian" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="surat_keaslian" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label fw-bold">6. Form Pengajuan Judul Skripsi <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control" name="form_judul" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="form_judul" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                 </div>
                                 <div class="mb-3">
                                     <label class="form-label">7. Bukti Konsultasi dengan Pembimbing</label>
-                                    <input type="file" class="form-control" name="bukti_konsultasi" accept=".pdf,.jpg,.jpeg,.png">
+                                    <input type="file" class="form-control" name="bukti_konsultasi" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff">
                                     <small class="text-muted">Opsional - kartu bimbingan atau log konsultasi</small>
                                 </div>
                             @endif

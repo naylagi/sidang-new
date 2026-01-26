@@ -213,14 +213,14 @@
                     document.getElementById('password_mahasiswa').setAttribute('name', 'password');
                 } else if (role === 'admin') {
                     document.getElementById('nim_admin').setAttribute('required', 'required');
-                    document.getElementById('nim_admin').setAttribute('name', 'nim');
+                    document.getElementById('nim_admin').setAttribute('name', 'nip');
                     document.getElementById('email_admin').setAttribute('required', 'required');
                     document.getElementById('email_admin').setAttribute('name', 'email');
                     document.getElementById('password_admin').setAttribute('required', 'required');
                     document.getElementById('password_admin').setAttribute('name', 'password');
                 } else if (role === 'dosen') {
                     document.getElementById('nim_dosen').setAttribute('required', 'required');
-                    document.getElementById('nim_dosen').setAttribute('name', 'nim');
+                    document.getElementById('nim_dosen').setAttribute('name', 'nip');
                     document.getElementById('password_dosen').setAttribute('required', 'required');
                     document.getElementById('password_dosen').setAttribute('name', 'password');
                 }

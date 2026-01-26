@@ -134,12 +134,25 @@
                                                     </td>
                                                     <td>
                                                         @if($document && $document->file_path)
-                                                            <button class="btn btn-sm btn-success btn-action me-1" onclick="updateStatus({{ $document->id }}, 'approved')">
-                                                                <i class="bi bi-check-lg"></i>
-                                                            </button>
-                                                            <button class="btn btn-sm btn-danger btn-action" onclick="updateStatus({{ $document->id }}, 'rejected')">
-                                                                <i class="bi bi-x-lg"></i>
-                                                            </button>
+                                                            @if($document->status == 'pending')
+                                                                <button class="btn btn-sm btn-success btn-action me-1" onclick="updateStatus({{ $document->id }}, 'approved')">
+                                                                    <i class="bi bi-check-lg"></i>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-danger btn-action" onclick="updateStatus({{ $document->id }}, 'rejected')">
+                                                                    <i class="bi bi-x-lg"></i>
+                                                                </button>
+                                                            @elseif($document->status == 'approved')
+                                                                <button class="btn btn-sm btn-warning btn-action" onclick="updateStatus({{ $document->id }}, 'pending')">
+                                                                    <i class="bi bi-arrow-clockwise"></i>
+                                                                </button>
+                                                            @elseif($document->status == 'rejected')
+                                                                <button class="btn btn-sm btn-success btn-action me-1" onclick="updateStatus({{ $document->id }}, 'approved')">
+                                                                    <i class="bi bi-check-lg"></i>
+                                                                </button>
+                                                                <button class="btn btn-sm btn-warning btn-action" onclick="updateStatus({{ $document->id }}, 'pending')">
+                                                                    <i class="bi bi-arrow-clockwise"></i>
+                                                                </button>
+                                                            @endif
                                                         @else
                                                             <span class="text-muted">-</span>
                                                         @endif
