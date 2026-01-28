@@ -19,25 +19,37 @@ class UserSeeder extends Seeder
             'password' => Hash::make('admin123')
         ]);
 
-        // Dosen Pembimbing
+        // Dosen IF
         User::create([
             'name' => 'Dr. Ahmad Fauzi, M.Kom',
             'nip' => '198501001',
-            'role' => 'pembimbing',
+            'fakultas' => 'IF',
+            'role' => 'dosen',
             'password' => Hash::make('dosen123')
         ]);
 
+        User::create([
+            'name' => 'Dr. Budi Santoso, Ph.D',
+            'nip' => '198503003',
+            'fakultas' => 'IF',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        // Dosen SI
         User::create([
             'name' => 'Dr. Siti Nurhaliza, M.T',
             'nip' => '198502002',
-            'role' => 'pembimbing',
+            'fakultas' => 'SI',
+            'role' => 'dosen',
             'password' => Hash::make('dosen123')
         ]);
 
         User::create([
-            'name' => 'Prof. Budi Santoso, Ph.D',
-            'nip' => '198503003',
-            'role' => 'pembimbing',
+            'name' => 'Prof. Maya Sari, Ph.D',
+            'nip' => '198504004',
+            'fakultas' => 'SI',
+            'role' => 'dosen',
             'password' => Hash::make('dosen123')
         ]);
 

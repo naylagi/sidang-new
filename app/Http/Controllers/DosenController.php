@@ -3,97 +3,54 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use App\Models\SidangRegistration;
 use App\Models\DocumentVerification;
+use App\Models\Announcement;
 use App\Models\Notification;
-use App\Models\JadwalSidang;
-use Illuminate\Support\Facades\Auth;
 
 class DosenController extends Controller
 {
     public function dashboard()
     {
-        $dosenName = Auth::user()->name;
+        $user = Auth::user();
         
-        $bimbinganList = SidangRegistration::where('dosen_pembimbing', 'LIKE', "%{$dosenName}%")
-            ->orWhere('dosen_pembimbing_2', 'LIKE', "%{$dosenName}%")
-            ->where('admin_status', 'approved')
-            ->with(['user', 'jadwal'])
+        $mahasiswa = \App\Models\User::where('role', 'mahasiswa')
+            ->with(['sidangRegistrations'])
+            ->orderBy('name')
+            ->get();
+            
+        $announcements = Announcement::where('is_active', true)
+            ->where('file_path', '!=', null)
+            ->where('created_at', '>=', now()->subWeeks(2))
             ->orderBy('created_at', 'desc')
             ->get();
             
-        $totalBimbingan = $bimbinganList->count();
-        $menungguReview = $bimbinganList->where('pembimbing_status', 'pending')->count();
-        $sudahDisetujui = $bimbinganList->where('pembimbing_status', 'approved')->count();
-        
+        $jadwalFiles = \App\Models\JadwalFile::where('created_at', '>=', now()->subWeeks(2))
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+            
         $notifications = Notification::where('user_id', auth()->id())
             ->orderBy('created_at', 'desc')
             ->take(10)
             ->get();
-        
-        return view('dosen.dashboard', compact('bimbinganList', 'totalBimbingan', 'menungguReview', 'sudahDisetujui', 'notifications'));
+            
+        return view('dosen.dashboard', compact('user', 'mahasiswa', 'announcements', 'notifications', 'jadwalFiles'));
     }
     
     public function detailMahasiswa($id)
     {
-        $registration = SidangRegistration::with('user')->findOrFail($id);
-        $documents = DocumentVerification::where('sidang_registration_id', $id)->get();
+        $mahasiswa = \App\Models\User::with(['sidangRegistrations.documentVerifications'])
+            ->findOrFail($id);
+            
+        $kpData = $mahasiswa->sidangRegistrations->where('jenis_sidang', 'kerja_praktik')->first();
+        $proposalData = $mahasiswa->sidangRegistrations->where('jenis_sidang', 'proposal')->first();
+        $skripsiData = $mahasiswa->sidangRegistrations->where('jenis_sidang', 'skripsi')->first();
         
-        return view('dosen.detail-mahasiswa', compact('registration', 'documents'));
-    }
-    
-    public function updateDocumentStatus(Request $request, $id)
-    {
-        $document = DocumentVerification::findOrFail($id);
-        
-        $document->update([
-            'status' => $request->status,
-            'admin_notes' => $request->notes
-        ]);
-        
-        // Create notification for student
-        Notification::create([
-            'user_id' => $document->sidangRegistration->user_id,
-            'title' => 'Update Dokumen',
-            'message' => "Dokumen {$document->document_name} telah {$request->status}",
-            'type' => $request->status == 'approved' ? 'success' : 'error'
-        ]);
-        
-        return redirect()->back()->with('success', 'Status dokumen berhasil diupdate');
-    }
-    
-    public function approveRegistration(Request $request, $id)
-    {
-        $registration = SidangRegistration::findOrFail($id);
-        
-        $registration->update([
-            'pembimbing_status' => $request->status,
-            'pembimbing_notes' => $request->notes,
-            'pembimbing_reviewed_at' => now()
-        ]);
-        
-        // Update overall status
-        if ($request->status == 'approved') {
-            $registration->update(['status' => 'diterima']);
-        } else {
-            $registration->update(['status' => 'ditolak']);
-        }
-        
-        // Create notification for student
-        $title = $request->status == 'approved' ? 'Pendaftaran Disetujui Pembimbing' : 'Pendaftaran Ditolak Pembimbing';
-        $message = $request->status == 'approved' 
-            ? 'Pendaftaran Anda telah disetujui pembimbing. Silakan tunggu jadwal sidang.' 
-            : 'Pendaftaran Anda ditolak oleh pembimbing. ' . ($request->notes ?? '');
-        $type = $request->status == 'approved' ? 'success' : 'danger';
-        
-        Notification::create([
-            'user_id' => $registration->user_id,
-            'title' => $title,
-            'message' => $message,
-            'type' => $type
-        ]);
-        
-        return redirect()->back()->with('success', 'Status pendaftaran berhasil diupdate');
+        return view('dosen.detail-mahasiswa', compact('mahasiswa', 'kpData', 'proposalData', 'skripsiData'));
     }
     
     public function profileEdit()
@@ -103,57 +60,43 @@ class DosenController extends Controller
     
     public function profileUpdate(Request $request)
     {
-        $user = auth()->user();
-        
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'phone' => 'nullable|string|max:20',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048'
+            'email' => 'required|email|unique:users,email,' . Auth::id(),
+            'no_hp' => 'nullable|string|max:15',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'current_password' => 'nullable|string',
+            'new_password' => 'nullable|string|min:8|confirmed',
         ]);
+
+        $user = Auth::user();
         
-        $data = $request->only(['name', 'email', 'phone']);
+        $data = [
+            'name' => $request->name,
+            'email' => $request->email,
+            'no_hp' => $request->no_hp
+        ];
         
         if ($request->hasFile('photo')) {
-            $photo = $request->file('photo')->store('photos', 'public');
-            $data['photo'] = $photo;
+            if ($user->photo && Storage::disk('public')->exists($user->photo)) {
+                Storage::disk('public')->delete($user->photo);
+            }
+            
+            $photoPath = $request->file('photo')->store('photos', 'public');
+            $data['photo'] = $photoPath;
         }
         
+        if ($request->filled('current_password') && $request->filled('new_password')) {
+            if (!Hash::check($request->current_password, $user->password)) {
+                return redirect()->back()->withErrors(['current_password' => 'Password lama tidak sesuai']);
+            }
+            
+            $data['password'] = Hash::make($request->new_password);
+        }
+
         $user->update($data);
-        
-        return redirect()->back()->with('success', 'Profil berhasil diupdate!');
-    }
-    
-    public function createJadwal(Request $request, $id)
-    {
-        $registration = SidangRegistration::findOrFail($id);
-        
-        $request->validate([
-            'tanggal' => 'required|date',
-            'jam' => 'required',
-            'ruang' => 'required|string|max:255'
-        ]);
 
-        JadwalSidang::create([
-            'sidang_registration_id' => $id,
-            'tanggal' => $request->tanggal,
-            'jam' => $request->jam,
-            'ruang' => $request->ruang,
-            'dosen_pembimbing' => $registration->dosen_pembimbing
-        ]);
-        
-        // Update status to final approved
-        $registration->update(['status' => 'diterima']);
-        
-        // Notify student
-        Notification::create([
-            'user_id' => $registration->user_id,
-            'title' => 'Jadwal Sidang Dibuat',
-            'message' => "Jadwal sidang Anda telah dibuat: {$request->tanggal} pukul {$request->jam} di {$request->ruang}",
-            'type' => 'success'
-        ]);
-
-        return redirect()->back()->with('success', 'Jadwal berhasil dibuat!');
+        return redirect()->route('dosen.profile.edit')->with('success', 'Profil berhasil diupdate!');
     }
     
     public function markNotificationsAsRead()
@@ -163,15 +106,5 @@ class DosenController extends Controller
             ->update(['is_read' => true]);
             
         return response()->json(['success' => true]);
-    }
-    
-    public function jadwalRuangan()
-    {
-        $jadwalList = JadwalSidang::with(['sidangRegistration.user'])
-            ->orderBy('tanggal', 'asc')
-            ->orderBy('jam', 'asc')
-            ->get();
-            
-        return view('dosen.jadwal-ruangan', compact('jadwalList'));
     }
 }

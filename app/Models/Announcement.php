@@ -13,6 +13,8 @@ class Announcement extends Model
         'title',
         'content',
         'type',
-        'is_active'
+        'is_active',
+        'file_path',
+        'created_by'
     ];
 }

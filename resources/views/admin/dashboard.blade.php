@@ -72,32 +72,25 @@
     <div class="container mt-4">
         <!-- Statistics Cards -->
         <div class="row mb-4">
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="stats-card text-center">
                     <i class="bi bi-file-earmark fs-1 text-primary mb-2"></i>
                     <h3 class="text-primary">{{ $totalRegistrations }}</h3>
                     <p class="text-muted">Total Pendaftaran</p>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="stats-card text-center">
                     <i class="bi bi-clock fs-1 text-warning mb-2"></i>
                     <h3 class="text-warning">{{ $pendingAdmin }}</h3>
                     <p class="text-muted">Menunggu Review</p>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="stats-card text-center">
                     <i class="bi bi-check-circle fs-1 text-success mb-2"></i>
                     <h3 class="text-success">{{ $approvedAdmin }}</h3>
-                    <p class="text-muted">Disetujui Admin</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="stats-card text-center">
-                    <i class="bi bi-person-check fs-1 text-info mb-2"></i>
-                    <h3 class="text-info">{{ $pendingPembimbing }}</h3>
-                    <p class="text-muted">Menunggu Pembimbing</p>
+                    <p class="text-muted">Disetujui</p>
                 </div>
             </div>
         </div>
@@ -143,8 +136,7 @@
                                         <th>Nama</th>
                                         <th>Jenis Sidang</th>
                                         <th>Judul</th>
-                                        <th>Status Admin</th>
-                                        <th>Status Pembimbing</th>
+                                        <th>Status</th>
                                         <th>Tanggal</th>
                                         <th>Aksi</th>
                                     </tr>
@@ -159,21 +151,12 @@
                                         </td>
                                         <td>{{ Str::limit($reg->judul, 30) }}</td>
                                         <td>
-                                            @if($reg->admin_status == 'pending')
-                                                <span class="badge bg-warning">Pending</span>
-                                            @elseif($reg->admin_status == 'approved')
-                                                <span class="badge bg-success">Approved</span>
+                                            @if($reg->status == 'menunggu')
+                                                <span class="badge bg-warning">Menunggu</span>
+                                            @elseif($reg->status == 'diterima')
+                                                <span class="badge bg-success">Diterima</span>
                                             @else
-                                                <span class="badge bg-danger">Rejected</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            @if($reg->pembimbing_status == 'pending')
-                                                <span class="badge bg-secondary">Pending</span>
-                                            @elseif($reg->pembimbing_status == 'approved')
-                                                <span class="badge bg-success">Approved</span>
-                                            @else
-                                                <span class="badge bg-danger">Rejected</span>
+                                                <span class="badge bg-danger">Ditolak</span>
                                             @endif
                                         </td>
                                         <td>{{ $reg->created_at->format('d M Y') }}</td>
@@ -185,7 +168,7 @@
                                                 <button class="btn btn-sm btn-outline-success btn-action" onclick="downloadAllDocuments({{ $reg->id }})">
                                                     <i class="bi bi-download me-1"></i>Unduh
                                                 </button>
-                                                @if($reg->admin_status == 'pending')
+                                                @if($reg->status == 'menunggu')
                                                     <button class="btn btn-sm btn-success btn-action" onclick="updateStatus({{ $reg->id }}, 'approved')">Setujui</button>
                                                     <button class="btn btn-sm btn-danger btn-action" onclick="updateStatus({{ $reg->id }}, 'rejected')">Tolak</button>
                                                 @endif
@@ -289,7 +272,7 @@
             <!-- Users Tab -->
             <div class="tab-pane fade" id="users">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Tambah Mahasiswa</h5>
@@ -319,7 +302,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <div class="card">
                             <div class="card-header">
                                 <h5 class="mb-0"><i class="bi bi-person-badge me-2"></i>Tambah Dosen</h5>
@@ -341,10 +324,48 @@
                                         <input type="email" class="form-control" name="email" required>
                                     </div>
                                     <div class="mb-3">
+                                        <label class="form-label">Fakultas</label>
+                                        <select class="form-control" name="fakultas" required>
+                                            <option value="">Pilih Fakultas</option>
+                                            <option value="IF">Teknik Informatika</option>
+                                            <option value="SI">Sistem Informasi</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
                                         <label class="form-label">Password</label>
                                         <input type="password" class="form-control" name="password" required>
                                     </div>
                                     <button type="submit" class="btn btn-success">Tambah Dosen</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person-gear me-2"></i>Tambah Admin</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="adminForm" method="POST" action="/admin/create-user">
+                                    @csrf
+                                    <input type="hidden" name="role" value="admin">
+                                    <div class="mb-3">
+                                        <label class="form-label">NIP</label>
+                                        <input type="text" class="form-control" name="nip" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nama Lengkap</label>
+                                        <input type="text" class="form-control" name="name" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" name="email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" name="password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-warning">Tambah Admin</button>
                                 </form>
                             </div>
                         </div>
@@ -370,12 +391,12 @@
                                 </thead>
                                 <tbody>
                                     @php
-                                        $users = \App\Models\User::whereIn('role', ['mahasiswa', 'dosen'])->orderBy('created_at', 'desc')->get();
+                                        $users = \App\Models\User::orderBy('created_at', 'desc')->get();
                                     @endphp
                                     @foreach($users as $user)
                                     <tr>
-                                        <td><span class="badge bg-{{ $user->role == 'dosen' ? 'success' : 'primary' }}">{{ ucfirst($user->role) }}</span></td>
-                                        <td>{{ $user->nim ?? $user->nip }}</td>
+                                        <td><span class="badge bg-{{ $user->role == 'admin' ? 'warning' : ($user->role == 'dosen' ? 'success' : 'primary') }}">{{ ucfirst($user->role) }}</span></td>
+                                        <td>{{ $user->nim ?? $user->nip ?? '-' }}</td>
                                         <td>{{ $user->name }}</td>
                                         <td>{{ $user->email }}</td>
                                         <td>{{ $user->created_at->format('d M Y') }}</td>
@@ -395,12 +416,188 @@
 
             <!-- Jadwal Tab -->
             <div class="tab-pane fade" id="jadwal">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="mb-0"><i class="bi bi-calendar-plus me-2"></i>Penjadwalan Sidang</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Upload Jadwal Sidang (Semua Mahasiswa)</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="uploadJadwalForm" method="POST" action="{{ route('admin.upload.jadwal') }}" enctype="multipart/form-data">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label class="form-label">Judul Jadwal</label>
+                                        <input type="text" class="form-control" name="title" placeholder="Contoh: Jadwal Sidang Januari 2024" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">File Jadwal</label>
+                                        <input type="file" class="form-control" name="jadwal_file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
+                                        <small class="text-muted">Format: PDF, Word, Excel, Gambar (Max: 10MB)</small>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Deskripsi (Opsional)</label>
+                                        <textarea class="form-control" name="description" rows="3" placeholder="Deskripsi jadwal sidang..."></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-upload me-2"></i>Upload Jadwal
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-4">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Buat Jadwal Per Mahasiswa</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="POST" action="{{ route('admin.jadwal.individual') }}">
+                                    @csrf
+                                    <div class="mb-3">
+                                        <label class="form-label">Pilih Mahasiswa</label>
+                                        <select class="form-control" name="mahasiswa_id" required>
+                                            <option value="">Pilih Mahasiswa</option>
+                                            @php
+                                                $mahasiswaList = \App\Models\User::where('role', 'mahasiswa')->orderBy('name')->get();
+                                            @endphp
+                                            @foreach($mahasiswaList as $mhs)
+                                                <option value="{{ $mhs->id }}">{{ $mhs->name }} ({{ $mhs->nim }})</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Tanggal Sidang</label>
+                                        <input type="date" class="form-control" name="tanggal" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Jam Sidang</label>
+                                        <input type="time" class="form-control" name="jam" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Ruangan</label>
+                                        <select class="form-control" name="ruang" required>
+                                            <option value="">Pilih Ruangan</option>
+                                            <option value="Lab 1">Lab 1</option>
+                                            <option value="Lab 2">Lab 2</option>
+                                            <option value="Lab 3">Lab 3</option>
+                                            <option value="Lab 4">Lab 4</option>
+                                            <option value="Ruang Sidang A">Ruang Sidang A</option>
+                                            <option value="Ruang Sidang B">Ruang Sidang B</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Dosen Pembimbing</label>
+                                        <select class="form-control" name="dosen_pembimbing">
+                                            <option value="">Pilih Dosen (Opsional)</option>
+                                            @foreach($dosenList as $dosen)
+                                                <option value="{{ $dosen->name }}">{{ $dosen->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-calendar-plus me-2"></i>Buat Jadwal
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <p class="text-muted">Fitur penjadwalan akan ditampilkan di sini</p>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Jadwal Terupload</h5>
+                            </div>
+                            <div class="card-body">
+                                @php
+                                    $jadwalFiles = \App\Models\JadwalFile::orderBy('created_at', 'desc')->get();
+                                @endphp
+                                @if($jadwalFiles->count() > 0)
+                                    @foreach($jadwalFiles as $jadwal)
+                                    <div class="border rounded p-3 mb-3">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-1">{{ $jadwal->title }}</h6>
+                                                <small class="text-muted">{{ $jadwal->created_at->format('d M Y H:i') }}</small>
+                                                @if($jadwal->description)
+                                                    <p class="mb-2 mt-1 small">{{ $jadwal->description }}</p>
+                                                @endif
+                                            </div>
+                                            <div class="d-flex gap-1">
+                                                <button class="btn btn-sm btn-outline-primary" onclick="previewFile('{{ asset('storage/'.$jadwal->file_path) }}', '{{ $jadwal->title }}', '{{ pathinfo($jadwal->file_path, PATHINFO_EXTENSION) }}')">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <a href="/file/{{ str_replace('/', '_', $jadwal->file_path) }}" target="_blank" class="btn btn-sm btn-outline-success">
+                                                    <i class="bi bi-download"></i>
+                                                </a>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteJadwal({{ $jadwal->id }})">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                @else
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-calendar-x text-muted fs-1"></i>
+                                        <p class="text-muted mt-2">Belum ada jadwal yang diupload</p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0"><i class="bi bi-person-check me-2"></i>Jadwal Mahasiswa Per Individu</h5>
+                            </div>
+                            <div class="card-body">
+                                @php
+                                    $jadwalIndividual = \App\Models\JadwalIndividual::with('mahasiswa')->orderBy('created_at', 'desc')->get();
+                                @endphp
+                                @if($jadwalIndividual->count() > 0)
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Mahasiswa</th>
+                                                    <th>NIM</th>
+                                                    <th>Tanggal</th>
+                                                    <th>Jam</th>
+                                                    <th>Ruangan</th>
+                                                    <th>Dosen Pembimbing</th>
+                                                    <th>Dibuat</th>
+                                                    <th>Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($jadwalIndividual as $jadwal)
+                                                <tr>
+                                                    <td>{{ $jadwal->mahasiswa->name }}</td>
+                                                    <td>{{ $jadwal->mahasiswa->nim }}</td>
+                                                    <td>{{ $jadwal->tanggal->format('d M Y') }}</td>
+                                                    <td>{{ $jadwal->jam }}</td>
+                                                    <td>{{ $jadwal->ruang }}</td>
+                                                    <td>{{ $jadwal->dosen_pembimbing ?? '-' }}</td>
+                                                    <td>{{ $jadwal->created_at->format('d M Y H:i') }}</td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteJadwalIndividual({{ $jadwal->id }})">
+                                                            <i class="bi bi-trash"></i> Hapus
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @else
+                                    <div class="text-center py-4">
+                                        <i class="bi bi-person-x text-muted fs-1"></i>
+                                        <p class="text-muted mt-2">Belum ada jadwal individual yang dibuat</p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -513,13 +710,11 @@
             const downloadFileName = document.getElementById('downloadFileName');
             const downloadSection = document.getElementById('downloadSection');
             
-            // Convert storage URL to file route
-            const filePath = fileUrl.replace('/storage/', '');
-            const secureFileUrl = `/file/${filePath}`;
-            currentFilePath = filePath;
+            // Use direct file URL
+            currentFilePath = fileUrl.replace('/storage/', '');
             
             previewTitle.textContent = fileName;
-            downloadLink.href = secureFileUrl;
+            downloadLink.href = fileUrl;
             downloadFileName.value = fileName;
             
             // Hide download section initially
@@ -539,26 +734,27 @@
             
             // Load content based on file type
             if (imageExtensions.includes(fileExtension.toLowerCase())) {
-                // Display image
-                const img = new Image();
+                const img = document.createElement('img');
+                img.src = fileUrl;
+                img.className = 'img-fluid';
+                img.style.maxHeight = '70vh';
+                img.style.borderRadius = '8px';
+                img.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
+                img.alt = fileName;
+                
                 img.onload = function() {
-                    previewContent.innerHTML = `
-                        <img src="${secureFileUrl}" class="img-fluid" style="max-height: 70vh; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);" alt="${fileName}">
-                    `;
+                    previewContent.innerHTML = '';
+                    previewContent.appendChild(img);
                     downloadSection.style.display = 'flex';
                     document.getElementById('headerDownloadBtn').style.display = 'block';
                 };
+                
                 img.onerror = function() {
                     previewContent.innerHTML = '<div class="text-center py-4"><i class="bi bi-exclamation-triangle text-danger fs-1"></i><p class="text-danger mt-2">Gagal memuat gambar</p></div>';
                 };
-                img.src = secureFileUrl;
             } else if (pdfExtensions.includes(fileExtension.toLowerCase())) {
-                // Display PDF in iframe
-                previewContent.innerHTML = `
-                    <iframe src="${secureFileUrl}" style="width: 100%; height: 70vh; border: none; border-radius: 8px;" onload="showDownloadSection()"></iframe>
-                `;
+                previewContent.innerHTML = `<iframe src="${fileUrl}" style="width: 100%; height: 70vh; border: none; border-radius: 8px;" onload="showDownloadSection()"></iframe>`;
             } else if (docExtensions.includes(fileExtension.toLowerCase())) {
-                // For Word documents, show download option
                 previewContent.innerHTML = `
                     <div class="text-center py-5">
                         <i class="bi bi-file-earmark-word text-primary" style="font-size: 4rem;"></i>
@@ -569,7 +765,6 @@
                 downloadSection.style.display = 'flex';
                 document.getElementById('headerDownloadBtn').style.display = 'block';
             } else {
-                // For other file types
                 previewContent.innerHTML = `
                     <div class="text-center py-5">
                         <i class="bi bi-file-earmark text-secondary" style="font-size: 4rem;"></i>
@@ -588,8 +783,7 @@
         }
         
         function downloadFile() {
-            const secureFileUrl = `/file/${currentFilePath}`;
-            window.open(secureFileUrl, '_blank');
+            window.open(document.getElementById('downloadLink').href, '_blank');
         }
         
         function downloadWithCustomName() {
@@ -675,21 +869,64 @@
             }
         }
         
-        function markNotificationsAsRead() {
-            fetch('/admin/notifications/mark-read', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('notificationBadge').style.display = 'none';
-                }
-            })
-            .catch(error => console.error('Error:', error));
+        function deleteJadwal(jadwalId) {
+            if (confirm('Apakah Anda yakin ingin menghapus jadwal ini?')) {
+                fetch(`/admin/delete-jadwal/${jadwalId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        alert('Jadwal berhasil dihapus!');
+                        location.reload();
+                    } else {
+                        alert('Gagal menghapus jadwal: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan: ' + error.message);
+                });
+            }
+        }
+        
+        function deleteJadwalIndividual(jadwalId) {
+            if (confirm('Apakah Anda yakin ingin menghapus jadwal individual ini?')) {
+                fetch(`/admin/delete-jadwal-individual/${jadwalId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        alert('Jadwal individual berhasil dihapus!');
+                        location.reload();
+                    } else {
+                        alert('Gagal menghapus jadwal: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Terjadi kesalahan: ' + error.message);
+                });
+            }
         }
     </script>
     <meta name="csrf-token" content="{{ csrf_token() }}">

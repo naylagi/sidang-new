@@ -19,24 +19,24 @@ class AuthController extends Controller
         
         if ($role === 'admin') {
             $credentials = $request->validate([
-                'nip' => 'required',
                 'email' => 'required|email',
                 'password' => 'required',
                 'role' => 'required|in:mahasiswa,admin,dosen'
             ]);
             
-            if (Auth::attempt(['nip' => $credentials['nip'], 'email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
+            if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
                 $request->session()->regenerate();
                 return redirect()->route('admin.dashboard');
             }
         } elseif ($role === 'dosen') {
             $credentials = $request->validate([
                 'nip' => 'required',
+                'fakultas' => 'required|in:IF,SI',
                 'password' => 'required',
                 'role' => 'required|in:mahasiswa,admin,dosen'
             ]);
             
-            if (Auth::attempt(['nip' => $credentials['nip'], 'password' => $credentials['password'], 'role' => 'dosen'])) {
+            if (Auth::attempt(['nip' => $credentials['nip'], 'fakultas' => $credentials['fakultas'], 'password' => $credentials['password'], 'role' => 'dosen'])) {
                 $request->session()->regenerate();
                 return redirect()->route('dosen.dashboard');
             }

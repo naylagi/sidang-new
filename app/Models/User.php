@@ -28,6 +28,7 @@ class User extends Authenticatable
         'no_hp',
         'photo',
         'role',
+        'fakultas',
     ];
 
     /**
@@ -51,5 +52,10 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    
+    public function sidangRegistrations()
+    {
+        return $this->hasMany(\App\Models\SidangRegistration::class, 'user_id');
     }
 }

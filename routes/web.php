@@ -5,7 +5,6 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\PembimbingController;
 use App\Http\Controllers\DosenController;
 
 Route::get('/', [AuthController::class, 'showLogin']);
@@ -16,19 +15,40 @@ Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     // Route untuk mengakses file dengan permission check
     Route::get('/file/{path}', function ($path) {
-        $filePath = storage_path('app/public/' . $path);
+        // Decode path and handle different formats
+        $decodedPath = str_replace('_', '/', $path);
         
-        if (!file_exists($filePath)) {
-            abort(404);
+        // Try multiple path variations
+        $possiblePaths = [
+            $decodedPath,
+            $path,
+            str_replace('_', ' ', $decodedPath),
+            str_replace('_', ' ', $path)
+        ];
+        
+        $filePath = null;
+        foreach ($possiblePaths as $possiblePath) {
+            $testPath = storage_path('app/public/' . $possiblePath);
+            if (file_exists($testPath)) {
+                $filePath = $testPath;
+                break;
+            }
         }
         
-        // Check if user has permission to access this file
-        $user = auth()->user();
-        if (!$user || !in_array($user->role, ['admin', 'pembimbing', 'mahasiswa'])) {
-            abort(403);
+        if (!$filePath) {
+            abort(404, 'File not found: ' . $path);
         }
         
-        return response()->file($filePath);
+        // Get file info
+        $mimeType = mime_content_type($filePath);
+        $fileSize = filesize($filePath);
+        
+        // Return file with proper headers
+        return response()->file($filePath, [
+            'Content-Type' => $mimeType,
+            'Content-Length' => $fileSize,
+            'Cache-Control' => 'public, max-age=3600'
+        ]);
     })->where('path', '.*')->name('file.show');
     
     // Route untuk download file dengan nama custom
@@ -41,7 +61,7 @@ Route::middleware('auth')->group(function () {
         
         // Check if user has permission to access this file
         $user = auth()->user();
-        if (!$user || !in_array($user->role, ['admin', 'pembimbing', 'mahasiswa'])) {
+        if (!$user || !in_array($user->role, ['admin', 'mahasiswa', 'dosen'])) {
             abort(403);
         }
         
@@ -68,18 +88,9 @@ Route::middleware('auth')->group(function () {
     Route::prefix('dosen')->name('dosen.')->group(function () {
         Route::get('/dashboard', [DosenController::class, 'dashboard'])->name('dashboard');
         Route::get('/detail/{id}', [DosenController::class, 'detailMahasiswa'])->name('detail');
-        Route::post('/document/{id}/update', [DosenController::class, 'updateDocumentStatus'])->name('document.update');
-        Route::post('/registration/{id}/approve', [DosenController::class, 'approveRegistration'])->name('registration.approve');
         Route::get('/profile/edit', [DosenController::class, 'profileEdit'])->name('profile.edit');
         Route::put('/profile/update', [DosenController::class, 'profileUpdate'])->name('profile.update');
-        Route::post('/jadwal/create/{id}', [DosenController::class, 'createJadwal'])->name('jadwal.create');
-        Route::get('/jadwal', [DosenController::class, 'jadwalRuangan'])->name('jadwal');
         Route::post('/notifications/mark-read', [DosenController::class, 'markNotificationsAsRead'])->name('notifications.mark.read');
-    });
-    
-    Route::prefix('pembimbing')->name('pembimbing.')->group(function () {
-        Route::get('/dashboard', [PembimbingController::class, 'dashboard'])->name('dashboard');
-        Route::post('/send-message', [PembimbingController::class, 'sendMessage'])->name('send.message');
     });
     
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -98,6 +109,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/notifications/mark-read', [AdminController::class, 'markNotificationsAsRead'])->name('notifications.mark.read');
         Route::post('/create-user', [AdminController::class, 'createUser'])->name('create.user');
         Route::delete('/delete-user/{id}', [AdminController::class, 'deleteUser'])->name('delete.user');
+        Route::post('/upload-jadwal', [AdminController::class, 'uploadJadwal'])->name('upload.jadwal');
+        Route::delete('/delete-jadwal/{id}', [AdminController::class, 'deleteJadwal'])->name('delete.jadwal');
+        Route::post('/jadwal-individual', [AdminController::class, 'jadwalIndividual'])->name('jadwal.individual');
+        Route::delete('/delete-jadwal-individual/{id}', [AdminController::class, 'deleteJadwalIndividual'])->name('delete.jadwal.individual');
         Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
+        Route::get('/laporan/pdf', [AdminController::class, 'laporanPdf'])->name('laporan.pdf');
     });
 });

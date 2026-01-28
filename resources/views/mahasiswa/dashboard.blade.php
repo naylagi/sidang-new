@@ -159,7 +159,7 @@
                                 <li>
                                     <div class="dropdown-item-text notification-item {{ $notif->is_read ? '' : 'bg-light' }}" data-id="{{ $notif->id }}">
                                         <div class="d-flex align-items-start">
-                                            <i class="bi bi-{{ $notif->type == 'success' ? 'check-circle text-success' : 'x-circle text-danger' }} me-2 mt-1"></i>
+                                            <i class="bi bi-{{ $notif->type == 'success' ? 'check-circle text-success' : ($notif->type == 'info' ? 'info-circle text-info' : 'x-circle text-danger') }} me-2 mt-1"></i>
                                             <div class="flex-grow-1">
                                                 <h6 class="mb-1 fw-semibold">{{ $notif->title }}</h6>
                                                 <p class="mb-1 small">{{ $notif->message }}</p>
@@ -217,22 +217,49 @@
                 <div class="col-lg-6 mb-4">
                     <div class="card h-100">
                         <div class="card-header" style="background: #F5DEB3; border-bottom: 1px solid #D2B48C;">
-                            <h5 class="mb-0" style="color: #8B4513;"><i class="bi bi-megaphone me-2"></i>Pengumuman Terbaru</h5>
+                            <h5 class="mb-0" style="color: #8B4513;"><i class="bi bi-megaphone me-2"></i>Pengumuman & Jadwal</h5>
                         </div>
                         <div class="card-body">
-                            @if($announcements->count() > 0)
+                            @if($announcements->count() > 0 || $jadwalFiles->count() > 0)
                                 @foreach($announcements as $announcement)
                                 <div class="border-start border-3 ps-3 mb-3" style="border-color: #A0522D !important;">
                                     <h6 class="fw-semibold mb-1" style="color: #8B4513;">{{ $announcement->title }}</h6>
                                     <p class="mb-1 text-muted small">{{ $announcement->content }}</p>
+                                    @if($announcement->file_path)
+                                        <div class="mt-2">
+                                            <button class="btn btn-sm btn-outline-primary" onclick="previewFile('{{ asset('storage/'.$announcement->file_path) }}', '{{ $announcement->title }}', '{{ pathinfo($announcement->file_path, PATHINFO_EXTENSION) }}')">
+                                                <i class="bi bi-eye me-1"></i>Lihat File
+                                            </button>
+                                            <a href="{{ asset('storage/'.$announcement->file_path) }}" download class="btn btn-sm btn-outline-success">
+                                                <i class="bi bi-download me-1"></i>Download
+                                            </a>
+                                        </div>
+                                    @endif
                                     <small class="text-muted">{{ $announcement->created_at->diffForHumans() }}</small>
+                                </div>
+                                @if(!$loop->last || $jadwalFiles->count() > 0)<hr class="my-3">@endif
+                                @endforeach
+                                
+                                @foreach($jadwalFiles as $jadwal)
+                                <div class="border-start border-3 ps-3 mb-3" style="border-color: #D2B48C !important;">
+                                    <h6 class="fw-semibold mb-1" style="color: #8B4513;">📅 {{ $jadwal->title }}</h6>
+                                    <p class="mb-1 text-muted small">{{ $jadwal->description ?? 'Jadwal sidang terbaru' }}</p>
+                                    <div class="mt-2">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="previewFile('{{ asset('storage/'.$jadwal->file_path) }}', '{{ $jadwal->title }}', '{{ pathinfo($jadwal->file_path, PATHINFO_EXTENSION) }}')">
+                                            <i class="bi bi-eye me-1"></i>Lihat Jadwal
+                                        </button>
+                                        <a href="{{ asset('storage/'.$jadwal->file_path) }}" download class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-download me-1"></i>Download
+                                        </a>
+                                    </div>
+                                    <small class="text-muted">{{ $jadwal->created_at->diffForHumans() }}</small>
                                 </div>
                                 @if(!$loop->last)<hr class="my-3">@endif
                                 @endforeach
                             @else
                                 <div class="text-center py-4">
                                     <i class="bi bi-info-circle text-muted fs-1"></i>
-                                    <p class="text-muted mt-2">Belum ada pengumuman</p>
+                                    <p class="text-muted mt-2">Belum ada pengumuman atau jadwal</p>
                                 </div>
                             @endif
                         </div>
@@ -338,6 +365,37 @@
                         </div>
                         <div class="card-body">
                             <div id="jadwal-tab" class="tab-content-item">
+                                @if($jadwalIndividual)
+                                    <div class="alert border-0 mb-3" style="background: rgba(40, 167, 69, 0.1); border-left: 4px solid #28a745 !important;">
+                                        <div class="row align-items-center">
+                                            <div class="col-auto">
+                                                <i class="bi bi-person-check fs-1" style="color: #28a745;"></i>
+                                            </div>
+                                            <div class="col">
+                                                <h5 class="mb-2" style="color: #155724;">Jadwal Sidang Personal Anda</h5>
+                                                <div class="row">
+                                                    <div class="col-md-3">
+                                                        <strong>Tanggal:</strong><br>
+                                                        {{ $jadwalIndividual->tanggal->format('d F Y') }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Waktu:</strong><br>
+                                                        {{ $jadwalIndividual->jam }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Ruangan:</strong><br>
+                                                        {{ $jadwalIndividual->ruang }}
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <strong>Dosen Pembimbing:</strong><br>
+                                                        {{ $jadwalIndividual->dosen_pembimbing ?? 'Belum ditentukan' }}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+                                
                                 @if($jadwalSidang)
                                     <div class="alert border-0" style="background: rgba(160, 82, 45, 0.1); border-left: 4px solid #A0522D !important;">
                                         <div class="row align-items-center">
@@ -367,7 +425,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                @else
+                                @elseif(!$jadwalIndividual)
                                     <div class="text-center py-5">
                                         <i class="bi bi-calendar-x text-muted" style="font-size: 4rem;"></i>
                                         <h5 class="text-muted mt-3">Belum ada jadwal sidang</h5>
@@ -513,42 +571,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    <!-- Jadwal Sidang -->
-                                    @if($kpRegistration->status == 'diterima')
-                                    <div class="card">
-                                        <div class="card-header bg-success text-white">
-                                            <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Jadwal Sidang</h6>
-                                        </div>
-                                        <div class="card-body">
-                                            @if($jadwalSidang)
-                                                <div class="row">
-                                                    <div class="col-md-3">
-                                                        <strong>Tanggal:</strong><br>
-                                                        {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Waktu:</strong><br>
-                                                        {{ $jadwalSidang->jam }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Ruangan:</strong><br>
-                                                        {{ $jadwalSidang->ruang }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Dosen Pembimbing:</strong><br>
-                                                        {{ $jadwalSidang->dosen_pembimbing ?? $kpRegistration->dosen_pembimbing }}
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="text-center py-3">
-                                                    <i class="bi bi-calendar-x text-muted fs-1"></i>
-                                                    <p class="text-muted mt-2">Jadwal sidang belum ditentukan</p>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    @endif
                                 </div>
                             </div>
                         @else
@@ -639,7 +661,7 @@
                                                         <input type="file" class="form-control" name="soft_file_laporan_kp" accept=".pdf,.doc,.docx,.wps,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                 </div>
-                                                <small class="text-muted">File bisa berupa PDF, Word, WPS, atau Gambar - maksimal 5MB per file</small>
+                                                <small class="text-muted">File bisa berupa PDF, Word, WPS, atau Gambar - maksimal 100MB per file</small>
                                             </div>
                                         </div>
                                         
@@ -776,42 +798,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    <!-- Jadwal Sidang -->
-                                    @if($proposalRegistration->status == 'diterima')
-                                    <div class="card">
-                                        <div class="card-header bg-success text-white">
-                                            <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Jadwal Sidang</h6>
-                                        </div>
-                                        <div class="card-body">
-                                            @if($jadwalSidang)
-                                                <div class="row">
-                                                    <div class="col-md-3">
-                                                        <strong>Tanggal:</strong><br>
-                                                        {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Waktu:</strong><br>
-                                                        {{ $jadwalSidang->jam }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Ruangan:</strong><br>
-                                                        {{ $jadwalSidang->ruang }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Dosen Pembimbing:</strong><br>
-                                                        {{ $jadwalSidang->dosen_pembimbing ?? $proposalRegistration->dosen_pembimbing }}
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="text-center py-3">
-                                                    <i class="bi bi-calendar-x text-muted fs-1"></i>
-                                                    <p class="text-muted mt-2">Jadwal sidang belum ditentukan</p>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    @endif
                                 </div>
                             </div>
                         @else
@@ -860,26 +846,26 @@
                                                 <div class="row">
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Permohonan Seminar Proposal</label>
-                                                        <input type="file" class="form-control" name="surat_permohonan_proposal" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="surat_permohonan_proposal" accept=".pdf,.doc,.docx,.wps,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Selesai Bimbingan</label>
-                                                        <input type="file" class="form-control" name="surat_bimbingan_proposal" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="surat_bimbingan_proposal" accept=".pdf,.doc,.docx,.wps,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Draft Laporan Proposal</label>
-                                                        <input type="file" class="form-control" name="draft_laporan_proposal" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="draft_laporan_proposal" accept=".pdf,.doc,.docx,.wps,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Surat Bebas Keuangan</label>
-                                                        <input type="file" class="form-control" name="bebas_keuangan_proposal" accept=".pdf" required>
+                                                        <input type="file" class="form-control" name="bebas_keuangan_proposal" accept=".pdf,.doc,.docx,.wps,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                     <div class="col-md-6 mb-3">
                                                         <label class="form-label">Soft File Laporan Proposal</label>
-                                                        <input type="file" class="form-control" name="soft_file_laporan_proposal" accept=".pdf,.doc,.docx" required>
+                                                        <input type="file" class="form-control" name="soft_file_laporan_proposal" accept=".pdf,.doc,.docx,.wps,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.tiff" required>
                                                     </div>
                                                 </div>
-                                                <small class="text-muted">Semua file harus dalam format PDF, maksimal 5MB per file</small>
+                                                <small class="text-muted">File bisa berupa PDF, Word, Excel, WPS, atau Gambar - maksimal 100MB per file</small>
                                             </div>
                                         </div>
                                         
@@ -1015,42 +1001,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
-                                    <!-- Jadwal Sidang -->
-                                    @if($skripsiRegistration->status == 'diterima')
-                                    <div class="card">
-                                        <div class="card-header bg-success text-white">
-                                            <h6 class="mb-0"><i class="bi bi-calendar-check me-2"></i>Jadwal Sidang</h6>
-                                        </div>
-                                        <div class="card-body">
-                                            @if($jadwalSidang)
-                                                <div class="row">
-                                                    <div class="col-md-3">
-                                                        <strong>Tanggal:</strong><br>
-                                                        {{ date('d F Y', strtotime($jadwalSidang->tanggal)) }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Waktu:</strong><br>
-                                                        {{ $jadwalSidang->jam }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Ruangan:</strong><br>
-                                                        {{ $jadwalSidang->ruang }}
-                                                    </div>
-                                                    <div class="col-md-3">
-                                                        <strong>Dosen Pembimbing:</strong><br>
-                                                        {{ $jadwalSidang->dosen_pembimbing ?? $skripsiRegistration->dosen_pembimbing }}
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="text-center py-3">
-                                                    <i class="bi bi-calendar-x text-muted fs-1"></i>
-                                                    <p class="text-muted mt-2">Jadwal sidang belum ditentukan</p>
-                                                </div>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    @endif
                                 </div>
                             </div>
                         @else
@@ -1123,7 +1073,7 @@
                                                         <input type="file" class="form-control" name="soft_file_laporan_skripsi" accept=".pdf,.doc,.docx" required>
                                                     </div>
                                                 </div>
-                                                <small class="text-muted">Semua file harus dalam format PDF, maksimal 5MB per file</small>
+                                                <small class="text-muted">Semua file harus dalam format PDF, maksimal 100MB per file</small>
                                             </div>
                                         </div>
                                         
@@ -1150,6 +1100,27 @@
                             </div>
                         @endif
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for File Preview -->
+    <div class="modal fade" id="filePreviewModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="previewTitle">Preview Dokumen</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center" id="previewContent">
+                    <!-- Content will be loaded here -->
+                </div>
+                <div class="modal-footer">
+                    <button id="downloadBtn" class="btn btn-primary" onclick="downloadCurrentFile()" style="display: none;">
+                        <i class="bi bi-download me-1"></i>Download
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>
@@ -1292,6 +1263,67 @@
                     event.target.innerHTML = originalText;
                     event.target.disabled = false;
                 });
+            }
+        }
+        
+        let currentFileUrl = '';
+        
+        function previewFile(fileUrl, fileName, fileExtension) {
+            const modal = new bootstrap.Modal(document.getElementById('filePreviewModal'));
+            const previewContent = document.getElementById('previewContent');
+            const previewTitle = document.getElementById('previewTitle');
+            const downloadBtn = document.getElementById('downloadBtn');
+            
+            currentFileUrl = fileUrl;
+            previewTitle.textContent = fileName;
+            downloadBtn.style.display = 'none';
+            previewContent.innerHTML = '<div class="text-center py-4"><i class="bi bi-hourglass-split fs-1 text-muted"></i><p class="text-muted mt-2">Memuat file...</p></div>';
+            
+            modal.show();
+            
+            const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tiff'];
+            const pdfExtensions = ['pdf'];
+            
+            if (imageExtensions.includes(fileExtension.toLowerCase())) {
+                const img = document.createElement('img');
+                img.src = fileUrl;
+                img.className = 'img-fluid';
+                img.style.maxHeight = '70vh';
+                img.style.borderRadius = '8px';
+                img.alt = fileName;
+                
+                img.onload = function() {
+                    previewContent.innerHTML = '';
+                    previewContent.appendChild(img);
+                    downloadBtn.style.display = 'inline-block';
+                };
+                
+                img.onerror = function() {
+                    previewContent.innerHTML = '<div class="text-center py-4"><i class="bi bi-exclamation-triangle text-danger fs-1"></i><p class="text-danger mt-2">Gagal memuat gambar</p></div>';
+                };
+            } else if (pdfExtensions.includes(fileExtension.toLowerCase())) {
+                previewContent.innerHTML = `<iframe src="${fileUrl}" style="width: 100%; height: 70vh; border: none; border-radius: 8px;"></iframe>`;
+                downloadBtn.style.display = 'inline-block';
+            } else {
+                previewContent.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark text-secondary" style="font-size: 4rem;"></i>
+                        <h5 class="mt-3">File ${fileExtension.toUpperCase()}</h5>
+                        <p class="text-muted">File ini tidak dapat ditampilkan di browser.<br>Klik tombol download untuk mengunduh.</p>
+                    </div>
+                `;
+                downloadBtn.style.display = 'inline-block';
+            }
+        }
+        
+        function downloadCurrentFile() {
+            if (currentFileUrl) {
+                const link = document.createElement('a');
+                link.href = currentFileUrl;
+                link.download = '';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             }
         }
     </script>

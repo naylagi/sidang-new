@@ -114,10 +114,6 @@
                                 <!-- Admin -->
                                 <div id="adminFields" style="display: none;">
                                     <div class="mb-3">
-                                        <label class="form-label">NIP</label>
-                                        <input type="text" class="form-control" id="nim_admin">
-                                    </div>
-                                    <div class="mb-3">
                                         <label class="form-label">Email</label>
                                         <input type="email" class="form-control" id="email_admin">
                                     </div>
@@ -134,7 +130,15 @@
                                 <div id="dosenFields" style="display: none;">
                                     <div class="mb-3">
                                         <label class="form-label">NIP</label>
-                                        <input type="text" class="form-control" id="nim_dosen">
+                                        <input type="text" class="form-control" id="nip_dosen">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Fakultas</label>
+                                        <select class="form-select" id="fakultas_dosen">
+                                            <option value="">Pilih Fakultas</option>
+                                            <option value="IF">Teknik Informatika (IF)</option>
+                                            <option value="SI">Sistem Informasi (SI)</option>
+                                        </select>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Password</label>
@@ -192,7 +196,7 @@
             dosenFields.style.display = 'none';
             
             // Clear all inputs and remove name attributes
-            document.querySelectorAll('input').forEach(input => {
+            document.querySelectorAll('input, select').forEach(input => {
                 if (input.id !== 'role') {
                     input.value = '';
                     input.removeAttribute('required');
@@ -212,15 +216,15 @@
                     document.getElementById('password_mahasiswa').setAttribute('required', 'required');
                     document.getElementById('password_mahasiswa').setAttribute('name', 'password');
                 } else if (role === 'admin') {
-                    document.getElementById('nim_admin').setAttribute('required', 'required');
-                    document.getElementById('nim_admin').setAttribute('name', 'nip');
                     document.getElementById('email_admin').setAttribute('required', 'required');
                     document.getElementById('email_admin').setAttribute('name', 'email');
                     document.getElementById('password_admin').setAttribute('required', 'required');
                     document.getElementById('password_admin').setAttribute('name', 'password');
                 } else if (role === 'dosen') {
-                    document.getElementById('nim_dosen').setAttribute('required', 'required');
-                    document.getElementById('nim_dosen').setAttribute('name', 'nip');
+                    document.getElementById('nip_dosen').setAttribute('required', 'required');
+                    document.getElementById('nip_dosen').setAttribute('name', 'nip');
+                    document.getElementById('fakultas_dosen').setAttribute('required', 'required');
+                    document.getElementById('fakultas_dosen').setAttribute('name', 'fakultas');
                     document.getElementById('password_dosen').setAttribute('required', 'required');
                     document.getElementById('password_dosen').setAttribute('name', 'password');
                 }

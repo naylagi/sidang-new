@@ -23,8 +23,18 @@ class MahasiswaController extends Controller
             ->get();
             
         $announcements = Announcement::where('is_active', true)
+            ->where('created_at', '>=', now()->subWeeks(2))
             ->orderBy('created_at', 'desc')
             ->limit(3)
+            ->get();
+            
+        $jadwalIndividual = \App\Models\JadwalIndividual::where('mahasiswa_id', Auth::id())
+            ->orderBy('created_at', 'desc')
+            ->first();
+            
+        $jadwalFiles = \App\Models\JadwalFile::where('created_at', '>=', now()->subWeeks(2))
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
             ->get();
             
         $notifications = Notification::where('user_id', Auth::id())
@@ -52,7 +62,7 @@ class MahasiswaController extends Controller
         return view('mahasiswa.dashboard', compact(
             'registrations', 'announcements', 'notifications', 'latestRegistration', 'canRegister', 'jadwalSidang',
             'kpRegistration', 'proposalRegistration', 'skripsiRegistration', 'kpDocuments', 'proposalDocuments', 'skripsiDocuments',
-            'kpStatus', 'proposalStatus', 'skripsiStatus'
+            'kpStatus', 'proposalStatus', 'skripsiStatus', 'jadwalFiles', 'jadwalIndividual'
         ));
     }
 
@@ -120,25 +130,25 @@ class MahasiswaController extends Controller
 
         // Validate file uploads with multiple formats
         $fileValidation = [
-            'surat_permohonan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'surat_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'penilaian_perusahaan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'draft_laporan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'kartu_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'bebas_keuangan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'soft_file_laporan_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'surat_permohonan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'surat_bimbingan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'draft_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'bebas_keuangan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'soft_file_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'transkrip_nilai' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'sertifikat_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'surat_permohonan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'surat_bimbingan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'draft_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'bebas_keuangan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120',
-            'soft_file_laporan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120'
+            'surat_permohonan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'surat_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'penilaian_perusahaan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'draft_laporan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'kartu_bimbingan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'bebas_keuangan' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'soft_file_laporan_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'surat_permohonan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'surat_bimbingan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'draft_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'bebas_keuangan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'soft_file_laporan_proposal' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'transkrip_nilai' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'sertifikat_kp' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'surat_permohonan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'surat_bimbingan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'draft_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'bebas_keuangan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400',
+            'soft_file_laporan_skripsi' => 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400'
         ];
         
         $request->validate($fileValidation);
@@ -205,13 +215,13 @@ class MahasiswaController extends Controller
                 }
             }
             
-            // Create notification for admin
-            $adminUsers = \App\Models\User::where('role', 'admin')->get();
-            foreach ($adminUsers as $admin) {
+            // Create notification for dosen
+            $dosenUsers = \App\Models\User::where('role', 'dosen')->get();
+            foreach ($dosenUsers as $dosen) {
                 Notification::create([
-                    'user_id' => $admin->id,
-                    'title' => 'Pendaftaran Baru - Kerja Praktik',
-                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Kerja Praktik',
+                    'user_id' => $dosen->id,
+                    'title' => 'Pengajuan Baru - Kerja Praktik',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pengajuan Kerja Praktik',
                     'type' => 'info'
                 ]);
             }
@@ -257,13 +267,13 @@ class MahasiswaController extends Controller
                 }
             }
             
-            // Create notification for admin
-            $adminUsers = \App\Models\User::where('role', 'admin')->get();
-            foreach ($adminUsers as $admin) {
+            // Create notification for dosen
+            $dosenUsers = \App\Models\User::where('role', 'dosen')->get();
+            foreach ($dosenUsers as $dosen) {
                 Notification::create([
-                    'user_id' => $admin->id,
-                    'title' => 'Pendaftaran Baru - Proposal',
-                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Proposal',
+                    'user_id' => $dosen->id,
+                    'title' => 'Pengajuan Baru - Proposal',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pengajuan Proposal',
                     'type' => 'info'
                 ]);
             }
@@ -312,13 +322,13 @@ class MahasiswaController extends Controller
                 }
             }
             
-            // Create notification for admin
-            $adminUsers = \App\Models\User::where('role', 'admin')->get();
-            foreach ($adminUsers as $admin) {
+            // Create notification for dosen
+            $dosenUsers = \App\Models\User::where('role', 'dosen')->get();
+            foreach ($dosenUsers as $dosen) {
                 Notification::create([
-                    'user_id' => $admin->id,
-                    'title' => 'Pendaftaran Baru - Skripsi',
-                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pendaftaran Skripsi',
+                    'user_id' => $dosen->id,
+                    'title' => 'Pengajuan Baru - Skripsi',
+                    'message' => Auth::user()->name . ' (' . Auth::user()->nim . ') telah mengirim pengajuan Skripsi',
                     'type' => 'info'
                 ]);
             }
@@ -379,7 +389,7 @@ class MahasiswaController extends Controller
             }
             
             foreach ($files as $fileField) {
-                $fileValidation[$fileField] = 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:5120';
+                $fileValidation[$fileField] = 'nullable|file|mimes:pdf,doc,docx,wps,jpg,jpeg,png,gif,bmp,tiff|max:102400';
             }
             
             $request->validate($fileValidation);
