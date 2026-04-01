@@ -507,6 +507,31 @@
                                         </div>
                                     </div>
                                     
+                                    @if($kpPenguji->count() > 0)
+                                    <div class="card mb-4">
+                                        <div class="card-header" style="background: #F5DEB3;">
+                                            <h6 class="mb-0" style="color: #8B4513;"><i class="bi bi-people me-2"></i>Dewan Penguji KP</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                @foreach($kpPenguji as $p)
+                                                <div class="col-md-6 mb-2">
+                                                    <div class="border rounded p-3 text-center">
+                                                        <i class="bi bi-person-badge fs-3 text-primary mb-2 d-block"></i>
+                                                        <strong>{{ $p->posisi == 'penguji_1' ? 'Penguji 1' : 'Penguji 2' }}</strong>
+                                                        <p class="text-muted small mb-0 mt-1">Identitas disamarkan</p>
+                                                    </div>
+                                                </div>
+                                                @endforeach
+                                            </div>
+                                            <div class="alert alert-info mt-3 mb-0 py-2">
+                                                <i class="bi bi-info-circle me-1"></i>
+                                                <small>Identitas penguji akan diumumkan pada hari pelaksanaan sidang</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    
                                     <!-- Status Persyaratan -->
                                     <div class="card mb-4">
                                         <div class="card-header bg-warning text-dark">
@@ -734,6 +759,31 @@
                                         </div>
                                     </div>
                                     
+                                    @if($proposalPenguji->count() > 0)
+                                    <div class="card mb-4">
+                                        <div class="card-header" style="background: #F5DEB3;">
+                                            <h6 class="mb-0" style="color: #8B4513;"><i class="bi bi-people me-2"></i>Dewan Penguji Proposal</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                @foreach($proposalPenguji as $p)
+                                                <div class="col-md-4 mb-2">
+                                                    <div class="border rounded p-3 text-center">
+                                                        <i class="bi bi-person-badge fs-3 text-primary mb-2 d-block"></i>
+                                                        <strong>{{ $p->posisi == 'penguji_1' ? 'Penguji 1' : ($p->posisi == 'penguji_2' ? 'Penguji 2' : 'Ketua Penguji') }}</strong>
+                                                        <p class="text-muted small mb-0 mt-1">Identitas disamarkan</p>
+                                                    </div>
+                                                </div>
+                                                @endforeach
+                                            </div>
+                                            <div class="alert alert-info mt-3 mb-0 py-2">
+                                                <i class="bi bi-info-circle me-1"></i>
+                                                <small>Identitas penguji akan diumumkan pada hari pelaksanaan sidang</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
+                                    
                                     <!-- Status Persyaratan -->
                                     <div class="card mb-4">
                                         <div class="card-header bg-warning text-dark">
@@ -936,6 +986,31 @@
                                             @endif
                                         </div>
                                     </div>
+                                    
+                                    @if($skripsiPenguji->count() > 0)
+                                    <div class="card mb-4">
+                                        <div class="card-header" style="background: #F5DEB3;">
+                                            <h6 class="mb-0" style="color: #8B4513;"><i class="bi bi-people me-2"></i>Dewan Penguji Skripsi</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                @foreach($skripsiPenguji as $p)
+                                                <div class="col-md-4 mb-2">
+                                                    <div class="border rounded p-3 text-center">
+                                                        <i class="bi bi-person-badge fs-3 text-primary mb-2 d-block"></i>
+                                                        <strong>{{ $p->posisi == 'penguji_1' ? 'Penguji 1' : ($p->posisi == 'penguji_2' ? 'Penguji 2' : 'Ketua Penguji') }}</strong>
+                                                        <p class="text-muted small mb-0 mt-1">Identitas disamarkan</p>
+                                                    </div>
+                                                </div>
+                                                @endforeach
+                                            </div>
+                                            <div class="alert alert-info mt-3 mb-0 py-2">
+                                                <i class="bi bi-info-circle me-1"></i>
+                                                <small>Identitas penguji akan diumumkan pada hari pelaksanaan sidang</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @endif
                                     
                                     <!-- Status Persyaratan -->
                                     <div class="card mb-4">

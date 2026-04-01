@@ -55,6 +55,22 @@ class MahasiswaController extends Controller
         $proposalStatus = $proposalRegistration ? $this->getWorkflowStatus($proposalRegistration) : 'Belum Daftar';
         $skripsiStatus = $skripsiRegistration ? $this->getWorkflowStatus($skripsiRegistration) : 'Belum Daftar';
         
+        // Get penguji assignments (disamarkan)
+        $kpPenguji = $kpRegistration ? \App\Models\PengujiAssignment::with('penguji')
+            ->where('mahasiswa_id', Auth::id())
+            ->where('jenis_sidang', 'kp')
+            ->get() : collect();
+            
+        $proposalPenguji = $proposalRegistration ? \App\Models\PengujiAssignment::with('penguji')
+            ->where('mahasiswa_id', Auth::id())
+            ->where('jenis_sidang', 'proposal')
+            ->get() : collect();
+            
+        $skripsiPenguji = $skripsiRegistration ? \App\Models\PengujiAssignment::with('penguji')
+            ->where('mahasiswa_id', Auth::id())
+            ->where('jenis_sidang', 'skripsi')
+            ->get() : collect();
+        
         $latestRegistration = $registrations->first();
         $canRegister = !$latestRegistration || $latestRegistration->status != 'menunggu';
         $jadwalSidang = $latestRegistration && $latestRegistration->status == 'diterima' ? $latestRegistration->jadwal : null;
@@ -62,7 +78,8 @@ class MahasiswaController extends Controller
         return view('mahasiswa.dashboard', compact(
             'registrations', 'announcements', 'notifications', 'latestRegistration', 'canRegister', 'jadwalSidang',
             'kpRegistration', 'proposalRegistration', 'skripsiRegistration', 'kpDocuments', 'proposalDocuments', 'skripsiDocuments',
-            'kpStatus', 'proposalStatus', 'skripsiStatus', 'jadwalFiles', 'jadwalIndividual'
+            'kpStatus', 'proposalStatus', 'skripsiStatus', 'jadwalFiles', 'jadwalIndividual',
+            'kpPenguji', 'proposalPenguji', 'skripsiPenguji'
         ));
     }
 

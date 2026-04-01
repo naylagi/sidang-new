@@ -7,6 +7,7 @@ use App\Models\SidangRegistration;
 use App\Models\JadwalSidang;
 use App\Models\Notification;
 use App\Models\DocumentVerification;
+use App\Models\PengujiAssignment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
@@ -221,13 +222,14 @@ class AdminController extends Controller
     public function createUser(Request $request)
     {
         $request->validate([
-            'role' => 'required|in:mahasiswa,dosen,admin',
+            'role' => 'required|in:mahasiswa,dosen,admin,panitia',
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
             'nim' => 'required_if:role,mahasiswa|unique:users,nim',
             'nip' => 'required_if:role,dosen|required_if:role,admin|unique:users,nip',
-            'fakultas' => 'required_if:role,dosen|in:IF,SI'
+            'fakultas' => 'required_if:role,dosen|in:IF,SI',
+            'prodi' => 'required_if:role,mahasiswa|in:IF,SI'
         ]);
         
         $data = [
@@ -239,11 +241,12 @@ class AdminController extends Controller
         
         if ($request->role == 'mahasiswa') {
             $data['nim'] = $request->nim;
+            $data['prodi'] = $request->prodi;
         } elseif ($request->role == 'dosen') {
             $data['nip'] = $request->nip;
             $data['fakultas'] = $request->fakultas;
-        } elseif ($request->role == 'admin') {
-            $data['nip'] = $request->nip;
+        } elseif ($request->role == 'admin' || $request->role == 'panitia') {
+            $data['nip'] = $request->nip ?? 'PNT' . time();
         }
         
         \App\Models\User::create($data);
@@ -440,5 +443,79 @@ class AdminController extends Controller
         ];
         
         return view('admin.laporan-pdf', compact('registrations', 'stats'));
+    }
+    
+    public function assignPenguji(Request $request)
+    {
+        $request->validate([
+            'mahasiswa_id' => 'required|exists:users,id',
+            'jenis_sidang' => 'required|in:kp,proposal,skripsi',
+            'penguji_1' => 'required|exists:users,id',
+            'penguji_2' => 'required|exists:users,id',
+            'penguji_3' => 'nullable|exists:users,id'
+        ]);
+        
+        // Validasi: penguji tidak boleh sama
+        if ($request->penguji_1 == $request->penguji_2) {
+            return redirect()->back()->with('error', 'Penguji 1 dan Penguji 2 tidak boleh sama!');
+        }
+        
+        if ($request->penguji_3 && ($request->penguji_1 == $request->penguji_3 || $request->penguji_2 == $request->penguji_3)) {
+            return redirect()->back()->with('error', 'Penguji 3 tidak boleh sama dengan Penguji 1 atau 2!');
+        }
+        
+        // Validasi: KP hanya 2 penguji, Proposal & Skripsi 3 penguji
+        if ($request->jenis_sidang == 'kp' && $request->penguji_3) {
+            return redirect()->back()->with('error', 'KP hanya memerlukan 2 penguji!');
+        }
+        
+        if (in_array($request->jenis_sidang, ['proposal', 'skripsi']) && !$request->penguji_3) {
+            return redirect()->back()->with('error', 'Proposal dan Skripsi memerlukan 3 penguji!');
+        }
+        
+        // Hapus assignment lama jika ada
+        PengujiAssignment::where('mahasiswa_id', $request->mahasiswa_id)
+            ->where('jenis_sidang', $request->jenis_sidang)
+            ->delete();
+        
+        // Buat assignment baru
+        PengujiAssignment::create([
+            'mahasiswa_id' => $request->mahasiswa_id,
+            'penguji_id' => $request->penguji_1,
+            'jenis_sidang' => $request->jenis_sidang,
+            'posisi' => 'penguji_1',
+            'assigned_by' => auth()->id()
+        ]);
+        
+        PengujiAssignment::create([
+            'mahasiswa_id' => $request->mahasiswa_id,
+            'penguji_id' => $request->penguji_2,
+            'jenis_sidang' => $request->jenis_sidang,
+            'posisi' => 'penguji_2',
+            'assigned_by' => auth()->id()
+        ]);
+        
+        if ($request->penguji_3) {
+            PengujiAssignment::create([
+                'mahasiswa_id' => $request->mahasiswa_id,
+                'penguji_id' => $request->penguji_3,
+                'jenis_sidang' => $request->jenis_sidang,
+                'posisi' => 'ketua_penguji',
+                'assigned_by' => auth()->id()
+            ]);
+        }
+        
+        // Notifikasi ke mahasiswa
+        $mahasiswa = \App\Models\User::find($request->mahasiswa_id);
+        $jenisSidangText = strtoupper($request->jenis_sidang);
+        
+        Notification::create([
+            'user_id' => $request->mahasiswa_id,
+            'title' => 'Penguji Telah Ditentukan',
+            'message' => "Penguji untuk sidang {$jenisSidangText} Anda telah ditentukan oleh admin.",
+            'type' => 'info'
+        ]);
+        
+        return redirect()->back()->with('success', 'Penguji berhasil ditentukan untuk ' . $mahasiswa->name);
     }
 }

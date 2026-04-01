@@ -18,7 +18,7 @@
 </head>
 <body>
     <nav class="navbar navbar-dark">
-        <div class="container">
+       <div class="container">
             <a class="navbar-brand fw-bold" href="#">
                 <i class="bi bi-mortarboard-fill me-2"></i>SIPESMA - Admin
             </a>
@@ -115,6 +115,16 @@
             <li class="nav-item">
                 <a class="nav-link" href="#jadwal" data-bs-toggle="tab">
                     <i class="bi bi-calendar me-2"></i>Penjadwalan
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#penguji" data-bs-toggle="tab">
+                    <i class="bi bi-person-badge me-2"></i>Assign Penguji
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#rekap" data-bs-toggle="tab">
+                    <i class="bi bi-bar-chart me-2"></i>Rekap Nilai
                 </a>
             </li>
         </ul>
@@ -292,6 +302,14 @@
                                     <div class="mb-3">
                                         <label class="form-label">Email</label>
                                         <input type="email" class="form-control" name="email" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Prodi</label>
+                                        <select class="form-control" name="prodi" required>
+                                            <option value="">Pilih Prodi</option>
+                                            <option value="IF">Teknik Informatika (IF)</option>
+                                            <option value="SI">Sistem Informasi (SI)</option>
+                                        </select>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Password</label>
@@ -601,6 +619,114 @@
                     </div>
                 </div>
             </div>
+            
+            @include('admin.partials.assign-penguji')
+            
+            <!-- Rekap Nilai Tab -->
+            <div class="tab-pane fade" id="rekap">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-bar-chart me-2"></i>Rekap Nilai Sidang Mahasiswa</h5>
+                    </div>
+                    <div class="card-body">
+                        @php
+                            use App\Models\PenilaianSidang;
+                            $mahasiswaList = \App\Models\User::where('role', 'mahasiswa')->orderBy('name')->get();
+                            $jenisList = ['kp' => 'Kerja Praktik', 'proposal' => 'Proposal', 'skripsi' => 'Skripsi'];
+                        @endphp
+
+                        @foreach($jenisList as $jenis => $jenisLabel)
+                            @php
+                                $assignments = \App\Models\PengujiAssignment::where('jenis_sidang', $jenis)
+                                    ->with('mahasiswa')
+                                    ->get()
+                                    ->groupBy('mahasiswa_id');
+                            @endphp
+                            @if($assignments->count() > 0)
+                            <h6 class="fw-bold mb-3" style="color:#8B4513;">{{ $jenisLabel }}</h6>
+                            <div class="table-responsive mb-4">
+                                <table class="table table-hover table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Mahasiswa</th>
+                                            <th class="text-center">Matematika</th>
+                                            <th class="text-center">Isi/Materi</th>
+                                            <th class="text-center">Analisis</th>
+                                            <th class="text-center">Implementasi</th>
+                                            <th class="text-center">Kegunaan</th>
+                                            <th class="text-center">Rata-rata</th>
+                                            <th class="text-center">Nilai Akhir</th>
+                                            <th class="text-center">Huruf Mutu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($assignments as $mahasiswaId => $group)
+                                            @php
+                                                $mhs = $group->first()->mahasiswa;
+                                                $allNilai = PenilaianSidang::where('mahasiswa_id', $mahasiswaId)
+                                                    ->where('jenis_sidang', $jenis)->get();
+                                                $aspek = ['nilai_matematika','nilai_materi','nilai_analisis','nilai_implementasi','nilai_kegunaan'];
+                                                $nilaiSelesai = $allNilai->filter(fn($n) => !is_null($n->nilai_rata_rata));
+                                                $rataAkhir = $nilaiSelesai->count() > 0 ? round($nilaiSelesai->avg('nilai_rata_rata'), 1) : null;
+                                                if (!is_null($rataAkhir)) {
+                                                    if ($rataAkhir >= 80)     { $huruf='A'; $angka=4; $cls='bg-success'; }
+                                                    elseif ($rataAkhir >= 69) { $huruf='B'; $angka=3; $cls='bg-primary'; }
+                                                    elseif ($rataAkhir >= 56) { $huruf='C'; $angka=2; $cls='bg-warning text-dark'; }
+                                                    elseif ($rataAkhir >= 45) { $huruf='D'; $angka=1; $cls='bg-secondary'; }
+                                                    else                      { $huruf='E'; $angka=0; $cls='bg-danger'; }
+                                                }
+                                            @endphp
+                                            @foreach($allNilai as $idx => $n)
+                                            <tr>
+                                                @if($idx == 0)
+                                                <td rowspan="{{ $allNilai->count() }}">
+                                                    <strong>{{ $mhs->name }}</strong><br>
+                                                    <small class="text-muted">{{ $mhs->nim }}</small>
+                                                </td>
+                                                @endif
+                                                <td class="text-center">{{ $n->nilai_matematika ?? '-' }}</td>
+                                                <td class="text-center">{{ $n->nilai_materi ?? '-' }}</td>
+                                                <td class="text-center">{{ $n->nilai_analisis ?? '-' }}</td>
+                                                <td class="text-center">{{ $n->nilai_implementasi ?? '-' }}</td>
+                                                <td class="text-center">{{ $n->nilai_kegunaan ?? '-' }}</td>
+                                                <td class="text-center fw-bold">{{ $n->nilai_rata_rata ?? '-' }}</td>
+                                                @if($idx == 0)
+                                                <td class="text-center fw-bold" rowspan="{{ $allNilai->count() }}">
+                                                    {{ $rataAkhir ?? '-' }}
+                                                </td>
+                                                <td class="text-center" rowspan="{{ $allNilai->count() }}">
+                                                    @if(!is_null($rataAkhir))
+                                                        <span class="badge {{ $cls }} fs-6">{{ $huruf }} ({{ $angka }})</span>
+                                                    @else
+                                                        <span class="badge bg-light text-dark">Belum Lengkap</span>
+                                                    @endif
+                                                </td>
+                                                @endif
+                                            </tr>
+                                            @endforeach
+                                            @if($allNilai->count() == 0)
+                                            <tr>
+                                                <td><strong>{{ $mhs->name }}</strong><br><small class="text-muted">{{ $mhs->nim }}</small></td>
+                                                <td colspan="7" class="text-center text-muted">Belum ada penilaian</td>
+                                            </tr>
+                                            @endif
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @endif
+                        @endforeach
+
+                        @if(\App\Models\PengujiAssignment::count() == 0)
+                            <div class="text-center py-4">
+                                <i class="bi bi-bar-chart text-muted fs-1"></i>
+                                <p class="text-muted mt-2">Belum ada penguji yang di-assign</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            
         </div>
     </div>
 

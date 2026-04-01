@@ -18,10 +18,20 @@ class UserSeeder extends Seeder
             'role' => 'admin',
             'password' => Hash::make('admin123')
         ]);
+        
+        // Panitia Sidang
+        User::create([
+            'name' => 'Panitia Sidang',
+            'email' => 'panitia@sipesma.com',
+            'nip' => 'PNT001',
+            'role' => 'panitia',
+            'password' => Hash::make('panitia123')
+        ]);
 
         // Dosen IF
         User::create([
             'name' => 'Dr. Ahmad Fauzi, M.Kom',
+            'email' => 'ahmad.fauzi@sipesma.com',
             'nip' => '198501001',
             'fakultas' => 'IF',
             'role' => 'dosen',
@@ -30,6 +40,7 @@ class UserSeeder extends Seeder
 
         User::create([
             'name' => 'Dr. Budi Santoso, Ph.D',
+            'email' => 'budi.santoso@sipesma.com',
             'nip' => '198503003',
             'fakultas' => 'IF',
             'role' => 'dosen',
@@ -39,6 +50,7 @@ class UserSeeder extends Seeder
         // Dosen SI
         User::create([
             'name' => 'Dr. Siti Nurhaliza, M.T',
+            'email' => 'siti.nurhaliza@sipesma.com',
             'nip' => '198502002',
             'fakultas' => 'SI',
             'role' => 'dosen',
@@ -47,37 +59,71 @@ class UserSeeder extends Seeder
 
         User::create([
             'name' => 'Prof. Maya Sari, Ph.D',
+            'email' => 'maya.sari@sipesma.com',
             'nip' => '198504004',
             'fakultas' => 'SI',
             'role' => 'dosen',
             'password' => Hash::make('dosen123')
         ]);
 
-        // Mahasiswa
-        $mahasiswa = [
-            ['name' => 'Ahmad Rizki Pratama', 'nim' => '2021001'],
-            ['name' => 'Siti Nurhaliza Putri', 'nim' => '2021002'],
-            ['name' => 'Budi Santoso Wijaya', 'nim' => '2021003'],
-            ['name' => 'Maya Sari Dewi', 'nim' => '2021004'],
-            ['name' => 'Andi Firmansyah', 'nim' => '2021005'],
-            ['name' => 'Dewi Lestari', 'nim' => '2020001'],
-            ['name' => 'Reza Fahlevi', 'nim' => '2020002'],
-            ['name' => 'Indira Kusuma', 'nim' => '2020003'],
-            ['name' => 'Fajar Nugroho', 'nim' => '2019001'],
-            ['name' => 'Rina Maharani', 'nim' => '2019002']
-        ];
+        // Penguji IF
+        User::create([
+            'name' => 'Dr. Andi Wijaya, M.Kom (Penguji 1)',
+            'email' => 'andi.wijaya@sipesma.com',
+            'nip' => '198505005',
+            'fakultas' => 'IF',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
 
-        foreach ($mahasiswa as $mhs) {
-            User::create([
-                'name' => $mhs['name'],
-                'nim' => $mhs['nim'],
-                'prodi' => 'Teknik Informatika',
-                'semester' => 8,
-                'no_hp' => '081234567890',
-                'role' => 'mahasiswa',
-                'password' => Hash::make('password123')
-            ]);
-        }
+        User::create([
+            'name' => 'Dr. Citra Dewi, M.T (Penguji 2)',
+            'email' => 'citra.dewi@sipesma.com',
+            'nip' => '198506006',
+            'fakultas' => 'IF',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        User::create([
+            'name' => 'Prof. Dedi Hartono, Ph.D (Ketua Penguji)',
+            'email' => 'dedi.hartono@sipesma.com',
+            'nip' => '198507007',
+            'fakultas' => 'IF',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        // Penguji SI
+        User::create([
+            'name' => 'Dr. Eka Putri, M.Kom (Penguji 1)',
+            'email' => 'eka.putri@sipesma.com',
+            'nip' => '198508008',
+            'fakultas' => 'SI',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        User::create([
+            'name' => 'Dr. Fajar Rahman, M.T (Penguji 2)',
+            'email' => 'fajar.rahman@sipesma.com',
+            'nip' => '198509009',
+            'fakultas' => 'SI',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        User::create([
+            'name' => 'Prof. Gita Sari, Ph.D (Ketua Penguji)',
+            'email' => 'gita.sari@sipesma.com',
+            'nip' => '198510010',
+            'fakultas' => 'SI',
+            'role' => 'dosen',
+            'password' => Hash::make('dosen123')
+        ]);
+
+        // Mahasiswa akan didaftarkan oleh admin, tidak perlu seed dummy data
+        // Data mahasiswa akan dibuat saat admin menambahkan user baru
 
         // Sample Announcements
         \App\Models\Announcement::create([

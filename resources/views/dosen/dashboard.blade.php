@@ -92,6 +92,11 @@
                     <i class="bi bi-calendar me-2"></i>Jadwal Sidang
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#penilaian" data-bs-toggle="tab">
+                    <i class="bi bi-star me-2"></i>Penilaian Sidang
+                </a>
+            </li>
         </ul>
 
         <!-- Tab Content -->
@@ -220,6 +225,117 @@
                             <div class="text-center py-4">
                                 <i class="bi bi-calendar-x text-muted fs-1"></i>
                                 <p class="text-muted mt-2">Belum ada jadwal yang diupload</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Penilaian Tab -->
+            <div class="tab-pane fade" id="penilaian">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-star-fill me-2"></i>Penilaian Sidang Mahasiswa</h5>
+                    </div>
+                    <div class="card-body">
+                        @if($mahasiswaPenilaian->count() > 0)
+                            <div class="row">
+                                @foreach($mahasiswaPenilaian as $mhs)
+                                    @php
+                                        $assignments = \App\Models\PengujiAssignment::where('penguji_id', auth()->id())
+                                            ->where('mahasiswa_id', $mhs->id)
+                                            ->get();
+                                    @endphp
+                                    @foreach($assignments as $assignment)
+                                        @php
+                                            $existing = \App\Models\PenilaianSidang::where('mahasiswa_id', $mhs->id)
+                                                ->where('penguji_id', auth()->id())
+                                                ->where('jenis_sidang', $assignment->jenis_sidang)
+                                                ->first();
+                                            $posisiLabel = $assignment->posisi == 'penguji_1' ? 'Penguji 1' : ($assignment->posisi == 'penguji_2' ? 'Penguji 2' : 'Ketua Penguji');
+                                        @endphp
+                                        <div class="col-md-6 mb-4">
+                                            <div class="card border">
+                                                <div class="card-header" style="background: #F5DEB3;">
+                                                    <h6 class="mb-0" style="color: #8B4513;">{{ $mhs->name }} ({{ $mhs->nim }})</h6>
+                                                    <small class="text-muted">{{ strtoupper($assignment->jenis_sidang) }} &bull; Posisi: {{ $posisiLabel }}</small>
+                                                </div>
+                                                <div class="card-body">
+                                                    <form method="POST" action="{{ route('dosen.penilaian.store') }}">
+                                                        @csrf
+                                                        <input type="hidden" name="mahasiswa_id" value="{{ $mhs->id }}">
+                                                        <input type="hidden" name="jenis_sidang" value="{{ $assignment->jenis_sidang }}">
+                                                        
+                                                        <div class="table-responsive">
+                                                            <table class="table table-sm mb-3">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>Aspek Penilaian</th>
+                                                                        <th style="width:120px">Nilai (0-100)</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <tr>
+                                                                        <td>Matematika</td>
+                                                                        <td><input type="number" class="form-control form-control-sm nilai-input" name="nilai_matematika" min="0" max="100" value="{{ $existing?->nilai_matematika }}" required></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Isi / Materi</td>
+                                                                        <td><input type="number" class="form-control form-control-sm nilai-input" name="nilai_materi" min="0" max="100" value="{{ $existing?->nilai_materi }}" required></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Analisis</td>
+                                                                        <td><input type="number" class="form-control form-control-sm nilai-input" name="nilai_analisis" min="0" max="100" value="{{ $existing?->nilai_analisis }}" required></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Implementasi</td>
+                                                                        <td><input type="number" class="form-control form-control-sm nilai-input" name="nilai_implementasi" min="0" max="100" value="{{ $existing?->nilai_implementasi }}" required></td>
+                                                                    </tr>
+                                                                    <tr>
+                                                                        <td>Kegunaan Praktis</td>
+                                                                        <td><input type="number" class="form-control form-control-sm nilai-input" name="nilai_kegunaan" min="0" max="100" value="{{ $existing?->nilai_kegunaan }}" required></td>
+                                                                    </tr>
+                                                                    <tr class="table-light fw-bold">
+                                                                        <td>Rata-rata</td>
+                                                                        <td>
+                                                                            @if($existing && !is_null($existing->nilai_rata_rata))
+                                                                                {{ $existing->nilai_rata_rata }}
+                                                                                <span class="badge ms-1
+                                                                                    @if($existing->huruf_mutu == 'A') bg-success
+                                                                                    @elseif($existing->huruf_mutu == 'B') bg-primary
+                                                                                    @elseif($existing->huruf_mutu == 'C') bg-warning text-dark
+                                                                                    @elseif($existing->huruf_mutu == 'D') bg-orange
+                                                                                    @else bg-danger @endif">
+                                                                                    {{ $existing->huruf_mutu }} ({{ $existing->angka_mutu }})
+                                                                                </span>
+                                                                            @else
+                                                                                <span class="text-muted">-</span>
+                                                                            @endif
+                                                                        </td>
+                                                                    </tr>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                        
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Catatan</label>
+                                                            <textarea class="form-control" name="catatan" rows="2">{{ $existing?->catatan }}</textarea>
+                                                        </div>
+                                                        
+                                                        <button type="submit" class="btn btn-sm btn-primary">
+                                                            {{ $existing ? 'Update Nilai' : 'Simpan Nilai' }}
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="text-center py-4">
+                                <i class="bi bi-clipboard-x text-muted fs-1"></i>
+                                <p class="text-muted mt-2">Anda belum di-assign sebagai penguji untuk mahasiswa manapun</p>
                             </div>
                         @endif
                     </div>

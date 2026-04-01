@@ -21,19 +21,30 @@ class AuthController extends Controller
             $credentials = $request->validate([
                 'email' => 'required|email',
                 'password' => 'required',
-                'role' => 'required|in:mahasiswa,admin,dosen'
+                'role' => 'required|in:mahasiswa,admin,dosen,panitia'
             ]);
             
             if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
                 $request->session()->regenerate();
                 return redirect()->route('admin.dashboard');
             }
+        } elseif ($role === 'panitia') {
+            $credentials = $request->validate([
+                'email' => 'required|email',
+                'password' => 'required',
+                'role' => 'required|in:mahasiswa,admin,dosen,panitia'
+            ]);
+            
+            if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'role' => 'panitia'])) {
+                $request->session()->regenerate();
+                return redirect()->route('panitia.dashboard');
+            }
         } elseif ($role === 'dosen') {
             $credentials = $request->validate([
                 'nip' => 'required',
                 'fakultas' => 'required|in:IF,SI',
                 'password' => 'required',
-                'role' => 'required|in:mahasiswa,admin,dosen'
+                'role' => 'required|in:mahasiswa,admin,dosen,panitia'
             ]);
             
             if (Auth::attempt(['nip' => $credentials['nip'], 'fakultas' => $credentials['fakultas'], 'password' => $credentials['password'], 'role' => 'dosen'])) {
@@ -43,11 +54,12 @@ class AuthController extends Controller
         } else {
             $credentials = $request->validate([
                 'nim' => 'required',
+                'prodi' => 'required|in:IF,SI',
                 'password' => 'required',
-                'role' => 'required|in:mahasiswa,admin,dosen'
+                'role' => 'required|in:mahasiswa,admin,dosen,panitia'
             ]);
             
-            if (Auth::attempt(['nim' => $credentials['nim'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
+            if (Auth::attempt(['nim' => $credentials['nim'], 'prodi' => $credentials['prodi'], 'password' => $credentials['password'], 'role' => $credentials['role']])) {
                 $request->session()->regenerate();
                 return redirect()->route('mahasiswa.dashboard');
             }

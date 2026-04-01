@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DosenController;
+use App\Http\Controllers\PanitiaController;
 
 Route::get('/', [AuthController::class, 'showLogin']);
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -91,6 +92,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/profile/edit', [DosenController::class, 'profileEdit'])->name('profile.edit');
         Route::put('/profile/update', [DosenController::class, 'profileUpdate'])->name('profile.update');
         Route::post('/notifications/mark-read', [DosenController::class, 'markNotificationsAsRead'])->name('notifications.mark.read');
+        Route::post('/penilaian', [DosenController::class, 'storePenilaian'])->name('penilaian.store');
     });
     
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -115,5 +117,12 @@ Route::middleware('auth')->group(function () {
         Route::delete('/delete-jadwal-individual/{id}', [AdminController::class, 'deleteJadwalIndividual'])->name('delete.jadwal.individual');
         Route::get('/laporan', [AdminController::class, 'laporan'])->name('laporan');
         Route::get('/laporan/pdf', [AdminController::class, 'laporanPdf'])->name('laporan.pdf');
+        Route::post('/assign-penguji', [AdminController::class, 'assignPenguji'])->name('assign.penguji');
+    });
+    
+    Route::prefix('panitia')->name('panitia.')->group(function () {
+        Route::get('/dashboard', [PanitiaController::class, 'dashboard'])->name('dashboard');
+        Route::post('/assign', [PanitiaController::class, 'assignPenguji'])->name('assign');
+        Route::delete('/assignment/{id}', [PanitiaController::class, 'deleteAssignment'])->name('assignment.delete');
     });
 });

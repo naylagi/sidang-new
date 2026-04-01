@@ -17,7 +17,19 @@ class DosenController extends Controller
     {
         $user = Auth::user();
         
+        // Hanya tampilkan mahasiswa yang di-assign ke dosen ini sebagai penguji
+        $assignedMahasiswaIds = \App\Models\PengujiAssignment::where('penguji_id', auth()->id())
+            ->pluck('mahasiswa_id')
+            ->unique();
+            
         $mahasiswa = \App\Models\User::where('role', 'mahasiswa')
+            ->with(['sidangRegistrations'])
+            ->orderBy('name')
+            ->get();
+            
+        // Mahasiswa yang di-assign ke dosen ini (untuk penilaian)
+        $mahasiswaPenilaian = \App\Models\User::where('role', 'mahasiswa')
+            ->whereIn('id', $assignedMahasiswaIds)
             ->with(['sidangRegistrations'])
             ->orderBy('name')
             ->get();
@@ -38,7 +50,7 @@ class DosenController extends Controller
             ->take(10)
             ->get();
             
-        return view('dosen.dashboard', compact('user', 'mahasiswa', 'announcements', 'notifications', 'jadwalFiles'));
+        return view('dosen.dashboard', compact('user', 'mahasiswa', 'announcements', 'notifications', 'jadwalFiles', 'mahasiswaPenilaian'));
     }
     
     public function detailMahasiswa($id)
@@ -106,5 +118,47 @@ class DosenController extends Controller
             ->update(['is_read' => true]);
             
         return response()->json(['success' => true]);
+    }
+    
+    public function storePenilaian(Request $request)
+    {
+        $request->validate([
+            'mahasiswa_id' => 'required|exists:users,id',
+            'jenis_sidang' => 'required|string',
+            'nilai_matematika' => 'required|integer|min:0|max:100',
+            'nilai_materi' => 'required|integer|min:0|max:100',
+            'nilai_analisis' => 'required|integer|min:0|max:100',
+            'nilai_implementasi' => 'required|integer|min:0|max:100',
+            'nilai_kegunaan' => 'required|integer|min:0|max:100',
+            'catatan' => 'nullable|string'
+        ]);
+
+        // Pastikan dosen ini memang penguji untuk mahasiswa & jenis sidang ini
+        $isAssigned = \App\Models\PengujiAssignment::where('penguji_id', auth()->id())
+            ->where('mahasiswa_id', $request->mahasiswa_id)
+            ->where('jenis_sidang', $request->jenis_sidang)
+            ->exists();
+
+        if (!$isAssigned) {
+            return redirect()->back()->with('error', 'Anda tidak terdaftar sebagai penguji untuk mahasiswa ini.');
+        }
+        
+        \App\Models\PenilaianSidang::updateOrCreate(
+            [
+                'mahasiswa_id' => $request->mahasiswa_id,
+                'penguji_id' => auth()->id(),
+                'jenis_sidang' => $request->jenis_sidang
+            ],
+            [
+                'nilai_matematika' => $request->nilai_matematika,
+                'nilai_materi' => $request->nilai_materi,
+                'nilai_analisis' => $request->nilai_analisis,
+                'nilai_implementasi' => $request->nilai_implementasi,
+                'nilai_kegunaan' => $request->nilai_kegunaan,
+                'catatan' => $request->catatan
+            ]
+        );
+        
+        return redirect()->back()->with('success', 'Penilaian berhasil disimpan!');
     }
 }

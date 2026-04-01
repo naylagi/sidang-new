@@ -91,7 +91,8 @@
                                     <option value="">Pilih Role</option>
                                     <option value="mahasiswa">Mahasiswa</option>
                                     <option value="admin">Admin</option>
-                                    <option value="dosen">Dosen</option>
+                                    <option value="dosen">Dosen/Penguji</option>
+                                    <option value="panitia">Panitia Sidang</option>
                                 </select>
                             </div>
                             
@@ -101,6 +102,14 @@
                                     <div class="mb-3">
                                         <label class="form-label">NIM</label>
                                         <input type="text" class="form-control" id="nim_mahasiswa">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Prodi</label>
+                                        <select class="form-select" id="prodi_mahasiswa">
+                                            <option value="">Pilih Prodi</option>
+                                            <option value="IF">Teknik Informatika (IF)</option>
+                                            <option value="SI">Sistem Informasi (SI)</option>
+                                        </select>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Password</label>
@@ -148,6 +157,21 @@
                                         </div>
                                     </div>
                                 </div>
+                                
+                                <!-- Panitia -->
+                                <div id="panitiaFields" style="display: none;">
+                                    <div class="mb-3">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="email_panitia">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Password</label>
+                                        <div class="position-relative">
+                                            <input type="password" class="form-control" id="password_panitia">
+                                            <i class="bi bi-eye position-absolute" id="togglePassword_panitia" style="right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer;" onclick="togglePassword('password_panitia')"></i>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                             
                             @if($errors->any())
@@ -189,11 +213,13 @@
             const mahasiswaFields = document.getElementById('mahasiswaFields');
             const adminFields = document.getElementById('adminFields');
             const dosenFields = document.getElementById('dosenFields');
+            const panitiaFields = document.getElementById('panitiaFields');
             
             // Hide all
             mahasiswaFields.style.display = 'none';
             adminFields.style.display = 'none';
             dosenFields.style.display = 'none';
+            panitiaFields.style.display = 'none';
             
             // Clear all inputs and remove name attributes
             document.querySelectorAll('input, select').forEach(input => {
@@ -213,6 +239,8 @@
                 if (role === 'mahasiswa') {
                     document.getElementById('nim_mahasiswa').setAttribute('required', 'required');
                     document.getElementById('nim_mahasiswa').setAttribute('name', 'nim');
+                    document.getElementById('prodi_mahasiswa').setAttribute('required', 'required');
+                    document.getElementById('prodi_mahasiswa').setAttribute('name', 'prodi');
                     document.getElementById('password_mahasiswa').setAttribute('required', 'required');
                     document.getElementById('password_mahasiswa').setAttribute('name', 'password');
                 } else if (role === 'admin') {
@@ -227,6 +255,11 @@
                     document.getElementById('fakultas_dosen').setAttribute('name', 'fakultas');
                     document.getElementById('password_dosen').setAttribute('required', 'required');
                     document.getElementById('password_dosen').setAttribute('name', 'password');
+                } else if (role === 'panitia') {
+                    document.getElementById('email_panitia').setAttribute('required', 'required');
+                    document.getElementById('email_panitia').setAttribute('name', 'email');
+                    document.getElementById('password_panitia').setAttribute('required', 'required');
+                    document.getElementById('password_panitia').setAttribute('name', 'password');
                 }
             } else {
                 loginFields.style.display = 'none';
